@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="WildPoker.MainPage"
+             xmlns:models="clr-namespace:WildPoker.Models"
+             xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+             xmlns:converters="clr-namespace:WildPoker.Converters"
+             x:DataType="viewModels:MainPageViewModel">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:SuitToColorConverter x:Key="SuitToColorConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="25" Padding="30">
+
+            <HorizontalStackLayout Spacing="5">
+                <Label Text="{Binding EnemyName}" />
+                <Label Text="{Binding EnemyHealth}" />
+                <Label Text="hp" />
+            </HorizontalStackLayout>
+
+            <Label Text="Player hand" />
+
+            <!-- COLLECTION VIEW -->
+            <CollectionView ItemsSource="{Binding Player.Hand}"
+                SelectionMode="None">
+
+                <!-- THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE -->
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10"/>
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Card">
+                        <Frame Padding="10" Margin="8" BorderColor="Black" BackgroundColor="White" CornerRadius="8">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}},
+                                                      Path=ToggleCardSelectionCommand}"
+                                    CommandParameter="{Binding}" />
+                            </Frame.GestureRecognizers>
+
+                            <Frame.Triggers>
+                                <DataTrigger TargetType="Frame"
+                                             Binding="{Binding IsSelected}"
+                                             Value="True">
+                                    <Setter Property="BackgroundColor" Value="#ffeeee" />
+                                    <Setter Property="BorderColor" Value="Red" />
+                                </DataTrigger>
+                            </Frame.Triggers>
+
+                            <VerticalStackLayout>
+                                <Label Text="{Binding Rank}" 
+                                        FontSize="20"
+                                        TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}"
+                                        HorizontalOptions="Center" />
+
+                                <Label Text="{Binding Suit}" 
+                                       TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}"
+                                       FontSize="16"
+                                        HorizontalOptions="Center" />
+                            </VerticalStackLayout>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="Actions" />
+            <HorizontalStackLayout Spacing="50">
+                <Button Text="Draw Card" Command="{Binding DrawCardCommand}" />
+                <Button Text="Play" Command="{Binding PlayCardsCommand}" />
+            </HorizontalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
