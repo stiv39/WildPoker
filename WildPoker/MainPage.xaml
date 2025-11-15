@@ -3,170 +3,72 @@
     x:Class="WildPoker.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:constants="clr-namespace:WildPoker.Constants"
-    xmlns:converters="clr-namespace:WildPoker.Converters"
-    xmlns:models="clr-namespace:WildPoker.Models"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
-    x:DataType="viewModels:MainPageViewModel">
+    x:DataType="viewModels:MainPageViewModel"
+    BackgroundColor="#2C3E50">
 
-    <ContentPage.Resources>
-        <ResourceDictionary>
-            <converters:CardImageConverter x:Key="CardImageConverter" />
-        </ResourceDictionary>
-    </ContentPage.Resources>
+    <StackLayout
+        Padding="40"
+        Spacing="30"
+        VerticalOptions="CenterAndExpand">
 
-
-    <ScrollView>
-        <VerticalStackLayout Padding="30" Spacing="20">
-
-            <!--  Enemy Info Section  -->
-            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                <Label
-                    Padding="0,0,10,0"
-                    FontAttributes="Bold"
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding EnemyName}" />
-                <Label
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding EnemyHealth}" />
-                <Label
-                    FontSize="18"
-                    HorizontalOptions="Start"
-                    Text="HP"
-                    TextColor="Gray" />
-            </HorizontalStackLayout>
-
-            <!--  Round Info Section  -->
-            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                <Label
-                    FontAttributes="Italic"
-                    FontSize="18"
-                    HorizontalOptions="Start"
-                    Text="Round" />
-                <Label
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding CurrentRound}" />
-                <Label
-                    FontSize="18"
-                    HorizontalOptions="Start"
-                    Text="Of"
-                    TextColor="Gray" />
-                <Label
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding Max_round}" />
-            </HorizontalStackLayout>
-
-            <!--  Card Change Info Section  -->
-            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
-                <Label
-                    FontAttributes="Italic"
-                    FontSize="18"
-                    HorizontalOptions="Start"
-                    Text="Changed Cards" />
-                <Label
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding Card_change_count}" />
-                <Label
-                    FontSize="18"
-                    HorizontalOptions="Start"
-                    Text="Of"
-                    TextColor="Gray" />
-                <Label
-                    FontSize="20"
-                    HorizontalOptions="Start"
-                    Text="{Binding Max_card_change}" />
-            </HorizontalStackLayout>
-
-            <!--  Player Hand Section  -->
+        <!--  App Name  -->
+        <VerticalStackLayout Spacing="5">
             <Label
-                Padding="0,10,0,10"
                 FontAttributes="Bold"
-                FontSize="22"
-                HorizontalOptions="Start"
-                Text="Player Hand"
-                TextColor="Black" />
-
-            <CollectionView ItemsSource="{Binding Player.Hand}" SelectionMode="None">
-                <!--  THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE  -->
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
-                </CollectionView.ItemsLayout>
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Card">
-                        <Frame
-                            Margin="8"
-                            Padding="5"
-                            BackgroundColor="White"
-                            BorderColor="Black"
-                            CornerRadius="8"
-                            HeightRequest="140"
-                            IsClippedToBounds="False"
-                            WidthRequest="100">
-
-                            <Frame.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}}, Path=ToggleCardSelectionCommand}" CommandParameter="{Binding}" />
-                            </Frame.GestureRecognizers>
-
-                            <Frame.Triggers>
-                                <DataTrigger
-                                    Binding="{Binding IsSelected}"
-                                    TargetType="Frame"
-                                    Value="True">
-                                    <Setter Property="BackgroundColor" Value="#ffeeee" />
-                                    <Setter Property="BorderColor" Value="Red" />
-                                    <Setter Property="TranslationY" Value="-10" />
-                                </DataTrigger>
-
-                                <DataTrigger
-                                    Binding="{Binding IsSelected}"
-                                    TargetType="Frame"
-                                    Value="False">
-                                    <!--<Setter Property="Scale" Value="1" />-->
-                                </DataTrigger>
-                            </Frame.Triggers>
-
-                            <ImageButton
-                                HorizontalOptions="FillAndExpand"
-                                Source="{Binding ., Converter={StaticResource CardImageConverter}}"
-                                VerticalOptions="FillAndExpand">
-                                <ImageButton.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}}, Path=ToggleCardSelectionCommand}" CommandParameter="{Binding}" />
-                                </ImageButton.GestureRecognizers>
-                            </ImageButton>
-
-                        </Frame>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <VerticalStackLayout>
-                <Label Text="Hand: " />
-                <Label Text="{Binding HighestCardRank}" />
-            </VerticalStackLayout>
-
-            <Label Text="Actions" />
-            <HorizontalStackLayout Spacing="50">
-                <Button Command="{Binding DrawCardCommand}" Text="Draw Card" />
-                <Button Command="{Binding ChangeCardsCommand}" Text="Change cards">
-                    <Button.Triggers>
-                        <DataTrigger
-                            Binding="{Binding Card_change_count}"
-                            TargetType="Button"
-                            Value="4">
-                            <Setter Property="IsVisible" Value="False" />
-                        </DataTrigger>
-                    </Button.Triggers>
-                </Button>
-                <Button Command="{Binding PlayCardsCommand}" Text="Play" />
-            </HorizontalStackLayout>
-
+                FontSize="20"
+                HorizontalOptions="Center"
+                Text="MidgetSwaglord's"
+                TextColor="White" />
+            <Label
+                FontAttributes="Bold"
+                FontSize="40"
+                HorizontalOptions="Center"
+                Text="Wild poker"
+                TextColor="White" />
+            <Label
+                FontAttributes="Bold"
+                FontSize="10"
+                HorizontalOptions="Center"
+                Text="by MidgetSwaglord"
+                TextColor="White" />
         </VerticalStackLayout>
-    </ScrollView>
 
+
+        <!--  Play Button  -->
+        <Button
+            Padding="10,15"
+            BackgroundColor="#27AE60"
+            Command="{Binding NavigateToGamePageCommand}"
+            CornerRadius="10"
+            FontSize="20"
+            Text="Play"
+            TextColor="White"
+            VerticalOptions="Center"
+            WidthRequest="500" />
+
+        <!--  Rules Button  -->
+        <Button
+            Padding="10,15"
+            BackgroundColor="#3498DB"
+            Command="{Binding NavigateToGamePageCommand}"
+            CornerRadius="10"
+            FontSize="20"
+            Text="Rules"
+            TextColor="White"
+            VerticalOptions="Center"
+            WidthRequest="500" />
+
+        <!--  Exit Button  -->
+        <Button
+            Padding="10,15"
+            BackgroundColor="#E74C3C"
+            Clicked="OnExitClicked"
+            CornerRadius="10"
+            FontSize="20"
+            Text="Exit"
+            TextColor="White"
+            VerticalOptions="Center"
+            WidthRequest="500" />
+    </StackLayout>
 </ContentPage>

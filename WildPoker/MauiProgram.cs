@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using CommunityToolkit.Maui;
+using WildPoker.ViewModels;
+using WildPoker.Views;
 
 namespace WildPoker
 {
@@ -16,6 +18,12 @@ namespace WildPoker
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
+
+            builder.Services.AddSingleton<MainPage>();
+            builder.Services.AddSingleton<MainPageViewModel>();
+
+            builder.Services.AddSingleton<GamePage>();
+            builder.Services.AddSingleton<GamePageViewModel>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

@@ -1,20 +1,20 @@
-﻿using WildPoker.Models;
-using WildPoker.Models.Enums;
-using WildPoker.ViewModels;
+﻿using WildPoker.ViewModels;
+using WildPoker.Views;
 
 namespace WildPoker;
 
 public partial class MainPage : ContentPage
 {
-    public MainPageViewModel _viemModel;
-
-    public MainPage()
+    public MainPage(MainPageViewModel vm)
     {
         InitializeComponent();
 
-        _viemModel = new MainPageViewModel();
-        BindingContext = _viemModel;
+        BindingContext = vm;
 
-        _viemModel.InitializeGame("Player 1");
+    }
+
+    private void OnExitClicked(object sender, EventArgs e)
+    {
+        System.Diagnostics.Process.GetCurrentProcess().Kill();
     }
 }

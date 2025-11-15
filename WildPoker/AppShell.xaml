@@ -7,7 +7,7 @@
     Title="WildPoker">
 
     <ShellContent
-        Title="Home"
+        Title="MidgetSwaglord's Wild poker"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 
