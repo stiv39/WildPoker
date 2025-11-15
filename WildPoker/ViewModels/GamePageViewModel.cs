@@ -11,6 +11,8 @@ public partial class GamePageViewModel : ObservableObject
     public int Max_round => AppConstants.max_round;
     public int Max_card_change => AppConstants.max_change_cards_count;
 
+    private int _attackBonus = 0;
+
     [ObservableProperty]
     private int _card_change_count;
 
@@ -136,7 +138,7 @@ public partial class GamePageViewModel : ObservableObject
     {
         var handPower = Player.GetHandRank();
 
-        EnemyHealth -= (int)handPower;
+        EnemyHealth -= ((int)handPower + _attackBonus);
     }
 
     private void InitNewGame(bool reset)
@@ -151,9 +153,16 @@ public partial class GamePageViewModel : ObservableObject
         EnemyName = $"Enemy {_enemyCount}";
         HighestCardRank = "";
 
+        if (reset)
+        {
+            _attackBonus = 0;
+        }
+
         Deck = new Deck();
         Deck.Shuffle();
         Player.Hand.Clear();
         FillHand();
     }
+
+    public void AddBonus(int bonus) => _attackBonus += bonus;
 }

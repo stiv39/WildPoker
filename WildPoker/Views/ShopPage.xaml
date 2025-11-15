@@ -23,6 +23,7 @@
                 <!--  Flag 1 Button  -->
                 <Button
                     x:Name="FlagButton1"
+                    Command="{Binding AddBonusCommand}"
                     HeightRequest="150"
                     HorizontalOptions="Center"
                     ImageSource="flagplaceholder.png"
