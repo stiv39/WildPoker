@@ -51,7 +51,7 @@
         <Button
             Padding="10,15"
             BackgroundColor="#3498DB"
-            Command="{Binding NavigateToGamePageCommand}"
+            Command="{Binding NavigateToRulesPageCommand}"
             CornerRadius="10"
             FontSize="20"
             Text="Rules"

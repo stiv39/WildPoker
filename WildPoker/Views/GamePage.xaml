@@ -7,7 +7,7 @@
     xmlns:converters="clr-namespace:WildPoker.Converters"
     xmlns:models="clr-namespace:WildPoker.Models"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
-    Title=""
+    Title="MidgetSwaglord's Wild poker"
     x:DataType="viewModels:GamePageViewModel">
     <ContentPage.Resources>
         <ResourceDictionary>

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="WildPoker.Views.RulesPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="RulesPage">
+    <ScrollView Padding="20">
+        <VerticalStackLayout Spacing="15">
+
+            <!--  Title  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="24"
+                HorizontalOptions="Center"
+                Text="Game Rules"
+                TextColor="Black" />
+
+            <!--  Rule 1  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="20"
+                Text="1. Úvod do hry"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Táto udalosť je o porážaní hradov, ktoré sa po každom víťazstve stávajú silnejšími. Každý hrad má svoju obrannú hodnotu. Túto hodnotu znižuješ s každým útokom. Akonáhle sa táto hodnota zníži na 0, hrad je porazený."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Po každej dokončenej bitke proti hradu získaš mince, ktoré môžeš v obchode pre udalosť vymeniť za hodnotné predmety."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Na útoky využívaš 52 pokerových kariet. 8 kariet získaš náhodne z tohto balíčka. Sú to 'karty na ruke'. Z nich môžeš vybrať 1 až 5 kariet a jednoducho s nimi zaútočiť. Kliknutím na kartu ju vyberieš, prípadne zrušíš jej výber."
+                TextColor="Black" />
+
+            <!--  Rule 2  -->
+            <Label
+                FontSize="16"
+                Text="Ak ti nevyhovujú karty na ruke, môžeš ich odložiť. Urobíš to tak, že ich vyberieš akoby na útok, a následne zvolíš možnosť 'Odhodiť'. Vybrané karty budú následne zmazané a nahradené novými z balíčku."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Keď sa rozhodneš, ktoré karty vyberieš do útoku, zvoľ tlačidlo 'Útok'. Máš iba obmedzený počet útokov. Keď zaútočíš, útočná sila tvojho útoku sa odčíta od obrannej hodnoty hradu. Tvoja útočná sila sa vypočítava nasledovne:"
+                TextColor="Black" />
+
+            <!--  Rule 3  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="20"
+                Text="2. HRADY"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Začínaš hru s hradom na stupni 1 a tvojou úlohou je postupne poraziť toľko hradov, koľko len dokážeš. Silnejšie hrady ťa odmenia vyšším množstvom mincí."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Každý hrad má svoju obrannú silu. Tá sa zvyšuje, keď sa zvýši číslo hradu."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Hrady majú tiež stupeň obtiažnosti. Ak je je vyšší, než 1, hrady je náročnejšie poraziť."
+                TextColor="Black" />
+
+            <!--  Rule 4  -->
+            <Label
+                FontAttributes="Bold"
+                FontSize="20"
+                Text="3. POKEROVE KOMBINACIE"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Čím lepšiu pokerovú kombináciu vytvoríš z najviac 5 vybraných kariet, tým viac základnej útočnej sily získaš pre svoj útok."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Najvyššia karta - Útočná sila: 5"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Pár - Útočná sila: 20"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Dva páry - Útočná sila: 50"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Trojica - Útočná sila: 100"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Postupka - Útočná sila: 125"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Farba - Útočná sila: 150"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Full House - Útočná sila: 200"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Štvorica - Útočná sila: 400"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Postupka vo farbe - Útočná sila: 800"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Kráľovská postupka - Útočná sila: 1600"
+                TextColor="Black" />
+
+            <Label
+                FontAttributes="Italic"
+                FontSize="18"
+                Text="Slovník významov:"
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="- Hodnota: Typ karty, napr. 10 či kráľ."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="- Farba: Jedna zo 4 skupín kariet: pechota, lukostrelec, jazda, alebo obliehanie."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Vlajky hrajú v bitkách kľúčovú úlohu. Dokážu v tvoj prospech obrátiť takmer všetko - od zmeny hodnôt až po zmien v pravidlách hry. Počas bitiek sa vlajky aktivujú zľava doprava."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Vlajky môžeš získať z obchodu s vlajkami po každej vyhranej bitke. Stačí si vybrať jednu z troch možností."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Ak získaš z obchodu s vlajkami vlajku, ktorú už vlastníš, táto bude vylepšená na vyšší stupeň, čím sa zvýši jej účinok."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Súčasne môže byť aktívnych až šesť rôznych vlajok. Ak je všetkých 6 miest na vlajky využitých, musíš v obchode zmazať jednu vlajku, ak chceš pridať novú."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Ak nechceš žiadnu z ponúkaných vlajok, môžeš zameniť celú ponuku obchodu s vlajkami. Zvyčajne sa tak dá urobiť za prémiové body, pričom cena stúpa za každú ďalšiu zámenu. V ďalšom obchode sa táto cena resetuje."
+                TextColor="Black" />
+
+            <Label
+                FontSize="16"
+                Text="Ak prehráš bitku, začneš odznova s hradom na stupni 1 a bez vlajok. Každá vlajka, ktorá bola vylepšená počas predchádzajúcich hier, má šancu objaviť sa v obchode s vlajkami na stupni 2. Čím vyšší bol stupeň predchádzajúcej vlajky, tým vyššia je táto šanca."
+                TextColor="Black" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

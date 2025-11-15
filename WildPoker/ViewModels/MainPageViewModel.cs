@@ -16,8 +16,8 @@ public partial class MainPageViewModel : ObservableObject
 
     [RelayCommand]
     private async Task NavigateToRulesPage()
-    {;
-        await NavigateAsync(nameof(GamePage));
+    {
+        await NavigateAsync(nameof(RulesPage));
     }
 
     private Task NavigateAsync(string pageName) => Shell.Current.GoToAsync(pageName);

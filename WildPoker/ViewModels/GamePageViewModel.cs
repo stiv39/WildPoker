@@ -147,6 +147,7 @@ public partial class GamePageViewModel : ObservableObject
 
         EnemyHealth = _enemyCount * AppConstants.enemy_health;
         EnemyName = $"Enemy {_enemyCount}";
+        HighestCardRank = "";
 
         Deck = new Deck();
         Deck.Shuffle();
