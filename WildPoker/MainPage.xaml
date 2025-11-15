@@ -30,7 +30,13 @@
                 <Label Text="{Binding CurrentRound}" />
                 <Label Text=" Of " />
                 <Label Text="{Binding Max_round}" />
+            </HorizontalStackLayout>
 
+            <HorizontalStackLayout Spacing="5">
+                <Label Text="Change " />
+                <Label Text="{Binding Card_change_count}" />
+                <Label Text=" Of " />
+                <Label Text="{Binding Max_card_change}" />
             </HorizontalStackLayout>
 
             <Label Text="Player hand" />
@@ -86,7 +92,16 @@
             <Label Text="Actions" />
             <HorizontalStackLayout Spacing="50">
                 <Button Command="{Binding DrawCardCommand}" Text="Draw Card" />
-                <Button Command="{Binding ChangeCardsCommand}" Text="Change cards" />
+                <Button Command="{Binding ChangeCardsCommand}" Text="Change cards">
+                    <Button.Triggers>
+                        <DataTrigger
+                            Binding="{Binding Card_change_count}"
+                            TargetType="Button"
+                            Value="4">
+                            <Setter Property="IsVisible" Value="False" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
                 <Button Command="{Binding PlayCardsCommand}" Text="Play" />
             </HorizontalStackLayout>
 

@@ -8,6 +8,10 @@ namespace WildPoker.ViewModels;
 public partial class MainPageViewModel : ObservableObject
 {
     public int Max_round => AppConstants.max_round;
+    public int Max_card_change => AppConstants.max_change_cards_count;
+
+    [ObservableProperty]
+    private int _card_change_count;
 
     private int _enemyCount = 0;
 
@@ -89,6 +93,12 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private void ChangeCards()
     {
+        if (Player.SelectedCards.Count == 0 || Card_change_count >= Max_card_change)
+        {
+            return;
+        }
+
+        Card_change_count++;
         RemoveSelectedCardsFromHand();
 
         FillHand();
@@ -126,6 +136,8 @@ public partial class MainPageViewModel : ObservableObject
         CurrentRound = 1;
 
         _enemyCount = reset ? 1 : _enemyCount + 1;
+
+        Card_change_count = 0;
 
         EnemyHealth = _enemyCount * AppConstants.enemy_health;
         EnemyName = $"Enemy {_enemyCount}";
