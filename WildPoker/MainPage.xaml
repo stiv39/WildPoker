@@ -17,29 +17,79 @@
 
 
     <ScrollView>
-        <VerticalStackLayout Padding="30" Spacing="25">
+        <VerticalStackLayout Padding="30" Spacing="20">
 
-            <HorizontalStackLayout Spacing="5">
-                <Label Padding="0,0,10,0" Text="{Binding EnemyName}" />
-                <Label Text="{Binding EnemyHealth}" />
-                <Label Text="hp" />
+            <!--  Enemy Info Section  -->
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label
+                    Padding="0,0,10,0"
+                    FontAttributes="Bold"
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding EnemyName}" />
+                <Label
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding EnemyHealth}" />
+                <Label
+                    FontSize="18"
+                    HorizontalOptions="Start"
+                    Text="HP"
+                    TextColor="Gray" />
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout Spacing="5">
-                <Label Text="Round " />
-                <Label Text="{Binding CurrentRound}" />
-                <Label Text=" Of " />
-                <Label Text="{Binding Max_round}" />
+            <!--  Round Info Section  -->
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label
+                    FontAttributes="Italic"
+                    FontSize="18"
+                    HorizontalOptions="Start"
+                    Text="Round" />
+                <Label
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding CurrentRound}" />
+                <Label
+                    FontSize="18"
+                    HorizontalOptions="Start"
+                    Text="Of"
+                    TextColor="Gray" />
+                <Label
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding Max_round}" />
             </HorizontalStackLayout>
 
-            <HorizontalStackLayout Spacing="5">
-                <Label Text="Change " />
-                <Label Text="{Binding Card_change_count}" />
-                <Label Text=" Of " />
-                <Label Text="{Binding Max_card_change}" />
+            <!--  Card Change Info Section  -->
+            <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Label
+                    FontAttributes="Italic"
+                    FontSize="18"
+                    HorizontalOptions="Start"
+                    Text="Changed Cards" />
+                <Label
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding Card_change_count}" />
+                <Label
+                    FontSize="18"
+                    HorizontalOptions="Start"
+                    Text="Of"
+                    TextColor="Gray" />
+                <Label
+                    FontSize="20"
+                    HorizontalOptions="Start"
+                    Text="{Binding Max_card_change}" />
             </HorizontalStackLayout>
 
-            <Label Text="Player hand" />
+            <!--  Player Hand Section  -->
+            <Label
+                Padding="0,10,0,10"
+                FontAttributes="Bold"
+                FontSize="22"
+                HorizontalOptions="Start"
+                Text="Player Hand"
+                TextColor="Black" />
 
             <CollectionView ItemsSource="{Binding Player.Hand}" SelectionMode="None">
                 <!--  THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE  -->
