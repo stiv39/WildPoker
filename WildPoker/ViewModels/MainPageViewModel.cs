@@ -120,6 +120,17 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private void ToggleCardSelection(Card card)
     {
+        if (card.IsSelected)
+        {
+            card.IsSelected = !card.IsSelected;
+            return;
+        }
+
+        if (Player.SelectedCards.Count >= AppConstants.max_change_cards_at_once)
+        {
+            return;
+        }
+
         card.IsSelected = !card.IsSelected;
     }
 
