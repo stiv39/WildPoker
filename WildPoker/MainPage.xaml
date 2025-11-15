@@ -1,11 +1,13 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="WildPoker.MainPage"
-             xmlns:models="clr-namespace:WildPoker.Models"
-             xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
-             xmlns:converters="clr-namespace:WildPoker.Converters"
-             x:DataType="viewModels:MainPageViewModel">
+<ContentPage
+    x:Class="WildPoker.MainPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:constants="clr-namespace:WildPoker.Constants"
+    xmlns:converters="clr-namespace:WildPoker.Converters"
+    xmlns:models="clr-namespace:WildPoker.Models"
+    xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+    x:DataType="viewModels:MainPageViewModel">
 
     <ContentPage.Resources>
         <ResourceDictionary>
@@ -15,54 +17,66 @@
 
 
     <ScrollView>
-        <VerticalStackLayout Spacing="25" Padding="30">
+        <VerticalStackLayout Padding="30" Spacing="25">
 
             <HorizontalStackLayout Spacing="5">
-                <Label Text="{Binding EnemyName}" />
+                <Label Padding="0,0,10,0" Text="{Binding EnemyName}" />
                 <Label Text="{Binding EnemyHealth}" />
                 <Label Text="hp" />
             </HorizontalStackLayout>
 
+            <HorizontalStackLayout Spacing="5">
+                <Label Text="Round " />
+                <Label Text="{Binding CurrentRound}" />
+                <Label Text=" Of " />
+                <Label Text="{Binding Max_round}" />
+
+            </HorizontalStackLayout>
+
             <Label Text="Player hand" />
 
-            <!-- COLLECTION VIEW -->
-            <CollectionView ItemsSource="{Binding Player.Hand}"
-                SelectionMode="None">
+            <!--  COLLECTION VIEW  -->
+            <CollectionView ItemsSource="{Binding Player.Hand}" SelectionMode="None">
 
-                <!-- THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE -->
+                <!--  THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE  -->
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10"/>
+                    <LinearItemsLayout ItemSpacing="10" Orientation="Horizontal" />
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Card">
-                        <Frame Padding="10" Margin="8" BorderColor="Black" BackgroundColor="White" CornerRadius="8">
+                        <Frame
+                            Margin="8"
+                            Padding="10"
+                            BackgroundColor="White"
+                            BorderColor="Black"
+                            CornerRadius="8">
                             <Frame.GestureRecognizers>
-                                <TapGestureRecognizer
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}},
-                                                      Path=ToggleCardSelectionCommand}"
-                                    CommandParameter="{Binding}" />
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}}, Path=ToggleCardSelectionCommand}" CommandParameter="{Binding}" />
                             </Frame.GestureRecognizers>
 
                             <Frame.Triggers>
-                                <DataTrigger TargetType="Frame"
-                                             Binding="{Binding IsSelected}"
-                                             Value="True">
+                                <DataTrigger
+                                    Binding="{Binding IsSelected}"
+                                    TargetType="Frame"
+                                    Value="True">
                                     <Setter Property="BackgroundColor" Value="#ffeeee" />
                                     <Setter Property="BorderColor" Value="Red" />
                                 </DataTrigger>
                             </Frame.Triggers>
 
                             <VerticalStackLayout>
-                                <Label Text="{Binding Rank}" 
-                                        FontSize="20"
-                                        TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}"
-                                        HorizontalOptions="Center" />
+                                <Label
+                                    FontSize="20"
+                                    HorizontalOptions="Center"
+                                    Text="{Binding Rank}"
+                                    TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}" />
 
-                                <Label Text="{Binding Suit}" 
-                                       TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}"
-                                       FontSize="16"
-                                        HorizontalOptions="Center" />
+                                <Label
+                                    FontSize="16"
+                                    HorizontalOptions="Center"
+                                    Text="{Binding Suit}"
+                                    TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}" />
                             </VerticalStackLayout>
                         </Frame>
                     </DataTemplate>
@@ -71,8 +85,9 @@
 
             <Label Text="Actions" />
             <HorizontalStackLayout Spacing="50">
-                <Button Text="Draw Card" Command="{Binding DrawCardCommand}" />
-                <Button Text="Play" Command="{Binding PlayCardsCommand}" />
+                <Button Command="{Binding DrawCardCommand}" Text="Draw Card" />
+                <Button Command="{Binding ChangeCardsCommand}" Text="Change cards" />
+                <Button Command="{Binding PlayCardsCommand}" Text="Play" />
             </HorizontalStackLayout>
 
         </VerticalStackLayout>

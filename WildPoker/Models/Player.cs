@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using WildPoker.Models.Enums;
 
 namespace WildPoker.Models;
@@ -8,6 +7,8 @@ public partial class Player
 {
     public string Name { get; }
     public ObservableCollection<Card> Hand { get; } = [];
+
+    public List<Card> SelectedCards => [.. Hand.Where(x => x.IsSelected)];
     public int Chips { get; set; } = 1000;
 
     public Player(string name)

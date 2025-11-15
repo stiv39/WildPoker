@@ -1,14 +1,13 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WildPoker.Models;
+using WildPoker.Constants;
 
 namespace WildPoker.ViewModels;
 
 public partial class MainPageViewModel : ObservableObject
 {
-    private const int _max_number_of_player_cards = 5;
-    private const int _enemy_health = 150;
+    public int Max_round => AppConstants.max_round;
 
     private int _enemyCount = 0;
 
@@ -24,17 +23,15 @@ public partial class MainPageViewModel : ObservableObject
     [ObservableProperty]
     private int _enemyHealth;
 
+    [ObservableProperty]
+    private int _currentRound;
+
     public void InitializeGame(string name)
     {
-        EnemyHealth = _enemy_health;
+        EnemyHealth = AppConstants.enemy_health;
         Player = new Player(name);
-        Deck = new Deck();
-        Deck.Shuffle();
-        FillHand();
-
-        _enemyCount++;
-        EnemyHealth = _enemyCount * 150;
-        EnemyName = $"Enemy {_enemyCount}";
+        
+        InitNewGame(true);
 
         OnPropertyChanged();
     }
@@ -42,7 +39,7 @@ public partial class MainPageViewModel : ObservableObject
     private void FillHand()
     {
 
-        for (int i = Player.Hand.Count; i < _max_number_of_player_cards; i++)
+        for (int i = Player.Hand.Count; i < AppConstants.max_number_of_player_cards; i++)
         {
             Player.Hand.Add(Deck.Draw());
         }
@@ -51,7 +48,7 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private void DrawCard()
     {
-        if (Player.Hand.Count >= _max_number_of_player_cards)
+        if (Player.Hand.Count >= AppConstants.max_number_of_player_cards)
         {
             return;
         }
@@ -63,16 +60,51 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private void PlayCards()
     {
-        var cardsToRemove = Player.Hand.Where(x => x.IsSelected).ToList();
+        if (Player.SelectedCards.Count == 0)
+        {
+            return; 
+        }
 
         CalculateHand();
 
-        foreach (var c in cardsToRemove)
+        if (EnemyHealth <= 0)
+        {
+            InitNewGame(false);
+            return;
+        }
+
+        if (CurrentRound == AppConstants.max_round && EnemyHealth > 0)
+        {
+            InitNewGame(true);
+            return;
+        }
+
+        RemoveSelectedCardsFromHand();
+
+        FillHand();
+
+        CurrentRound++;
+    }
+
+    [RelayCommand]
+    private void ChangeCards()
+    {
+        RemoveSelectedCardsFromHand();
+
+        FillHand();
+    }
+
+    private void RemoveSelectedCardsFromHand()
+    {
+        if (Player.SelectedCards.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var c in Player.SelectedCards)
         {
             Player.Hand.Remove(c);
         }
-
-        FillHand();
     }
 
     [RelayCommand]
@@ -87,17 +119,20 @@ public partial class MainPageViewModel : ObservableObject
         var handPower = Player.GetHandRank();
 
         EnemyHealth -= (int)handPower;
+    }
 
-        if (EnemyHealth <= 0)
-        {
-            _enemyCount++;
-            EnemyHealth = _enemyCount * 150;
-            EnemyName = $"Enemy {_enemyCount}";
+    private void InitNewGame(bool reset)
+    {
+        CurrentRound = 1;
 
-            Deck = new Deck();
-            Deck.Shuffle();
-            Player.Hand.Clear();
-            FillHand();
-        }
+        _enemyCount = reset ? 1 : _enemyCount + 1;
+
+        EnemyHealth = _enemyCount * AppConstants.enemy_health;
+        EnemyName = $"Enemy {_enemyCount}";
+
+        Deck = new Deck();
+        Deck.Shuffle();
+        Player.Hand.Clear();
+        FillHand();
     }
 }
