@@ -11,7 +11,7 @@
 
     <ContentPage.Resources>
         <ResourceDictionary>
-            <converters:SuitToColorConverter x:Key="SuitToColorConverter" />
+            <converters:CardImageConverter x:Key="CardImageConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -41,22 +41,24 @@
 
             <Label Text="Player hand" />
 
-            <!--  COLLECTION VIEW  -->
             <CollectionView ItemsSource="{Binding Player.Hand}" SelectionMode="None">
-
                 <!--  THIS LINE MAKES THE CARDS GO SIDE-BY-SIDE  -->
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout ItemSpacing="10" Orientation="Horizontal" />
+                    <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Card">
                         <Frame
                             Margin="8"
-                            Padding="10"
+                            Padding="5"
                             BackgroundColor="White"
                             BorderColor="Black"
-                            CornerRadius="8">
+                            CornerRadius="8"
+                            HeightRequest="140"
+                            IsClippedToBounds="False"
+                            WidthRequest="100">
+
                             <Frame.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}}, Path=ToggleCardSelectionCommand}" CommandParameter="{Binding}" />
                             </Frame.GestureRecognizers>
@@ -68,26 +70,35 @@
                                     Value="True">
                                     <Setter Property="BackgroundColor" Value="#ffeeee" />
                                     <Setter Property="BorderColor" Value="Red" />
+                                    <Setter Property="TranslationY" Value="-10" />
+                                </DataTrigger>
+
+                                <DataTrigger
+                                    Binding="{Binding IsSelected}"
+                                    TargetType="Frame"
+                                    Value="False">
+                                    <!--<Setter Property="Scale" Value="1" />-->
                                 </DataTrigger>
                             </Frame.Triggers>
 
-                            <VerticalStackLayout>
-                                <Label
-                                    FontSize="20"
-                                    HorizontalOptions="Center"
-                                    Text="{Binding Rank}"
-                                    TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}" />
+                            <ImageButton
+                                HorizontalOptions="FillAndExpand"
+                                Source="{Binding ., Converter={StaticResource CardImageConverter}}"
+                                VerticalOptions="FillAndExpand">
+                                <ImageButton.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:MainPageViewModel}}, Path=ToggleCardSelectionCommand}" CommandParameter="{Binding}" />
+                                </ImageButton.GestureRecognizers>
+                            </ImageButton>
 
-                                <Label
-                                    FontSize="16"
-                                    HorizontalOptions="Center"
-                                    Text="{Binding Suit}"
-                                    TextColor="{Binding Suit, Converter={StaticResource SuitToColorConverter}}" />
-                            </VerticalStackLayout>
                         </Frame>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
+
+            <VerticalStackLayout>
+                <Label Text="Hand: " />
+                <Label Text="{Binding HighestCardRank}" />
+            </VerticalStackLayout>
 
             <Label Text="Actions" />
             <HorizontalStackLayout Spacing="50">

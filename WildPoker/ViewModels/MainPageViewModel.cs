@@ -30,6 +30,9 @@ public partial class MainPageViewModel : ObservableObject
     [ObservableProperty]
     private int _currentRound;
 
+    [ObservableProperty]
+    private string _highestCardRank;
+
     public void InitializeGame(string name)
     {
         EnemyHealth = AppConstants.enemy_health;
@@ -47,6 +50,8 @@ public partial class MainPageViewModel : ObservableObject
         {
             Player.Hand.Add(Deck.Draw());
         }
+
+        Player.SortCards();
     }
 
     [RelayCommand]
@@ -123,6 +128,7 @@ public partial class MainPageViewModel : ObservableObject
         if (card.IsSelected)
         {
             card.IsSelected = !card.IsSelected;
+            HighestCardRank = Player.GetHandRank().ToString();
             return;
         }
 
@@ -132,6 +138,7 @@ public partial class MainPageViewModel : ObservableObject
         }
 
         card.IsSelected = !card.IsSelected;
+        HighestCardRank = Player.GetHandRank().ToString();
     }
 
 
