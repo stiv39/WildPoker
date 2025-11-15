@@ -10,6 +10,7 @@ namespace WildPoker
 
             Routing.RegisterRoute(nameof(GamePage), typeof(GamePage));
             Routing.RegisterRoute(nameof(RulesPage), typeof(RulesPage));
+            Routing.RegisterRoute(nameof(ShopPage), typeof(ShopPage));
         }
     }
 }

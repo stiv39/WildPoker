@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using WildPoker.Constants;
 using WildPoker.Models;
+using WildPoker.Views;
 
 namespace WildPoker.ViewModels;
 
@@ -55,7 +56,7 @@ public partial class GamePageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void PlayCards()
+    private async Task PlayCards()
     {
         if (Player.SelectedCards.Count == 0)
         {
@@ -66,6 +67,7 @@ public partial class GamePageViewModel : ObservableObject
 
         if (EnemyHealth <= 0)
         {
+            await Shell.Current.GoToAsync(nameof(ShopPage));
             InitNewGame(false);
             return;
         }

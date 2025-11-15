@@ -25,6 +25,9 @@ namespace WildPoker
             builder.Services.AddSingleton<RulesPage>();
             builder.Services.AddSingleton<RulesPageViewModel>();
 
+            builder.Services.AddSingleton<ShopPage>();
+            builder.Services.AddSingleton<ShopPageViewModel>();
+
             builder.Services.AddSingleton<GamePage>();
             builder.Services.AddSingleton<GamePageViewModel>();
 
