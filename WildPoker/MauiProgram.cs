@@ -2,6 +2,7 @@
 using CommunityToolkit.Maui;
 using WildPoker.ViewModels;
 using WildPoker.Views;
+using WildPoker.Services;
 
 namespace WildPoker
 {
@@ -33,6 +34,8 @@ namespace WildPoker
 
             builder.Services.AddSingleton<GamePage>();
             builder.Services.AddSingleton<GamePageViewModel>();
+
+            builder.Services.AddScoped<IHandCalculationService, HandCalculationService>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

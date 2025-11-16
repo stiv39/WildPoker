@@ -2,12 +2,20 @@
 using CommunityToolkit.Mvvm.Input;
 using WildPoker.Constants;
 using WildPoker.Models;
+using WildPoker.Services;
 using WildPoker.Views;
 
 namespace WildPoker.ViewModels;
 
 public partial class GamePageViewModel : ObservableObject
 {
+    private readonly IHandCalculationService _handCalculationService;
+
+    public GamePageViewModel(IHandCalculationService handCalculationService)
+    {
+        _handCalculationService = handCalculationService;
+    }
+
     public int Max_round => AppConstants.max_round;
     public int Max_card_change => AppConstants.max_change_cards_count;
 
@@ -77,6 +85,7 @@ public partial class GamePageViewModel : ObservableObject
         if (CurrentRound == AppConstants.max_round && EnemyHealth > 0)
         {
             InitNewGame(true);
+            await Shell.Current.GoToAsync(nameof(MainPage));
             return;
         }
 
@@ -120,7 +129,7 @@ public partial class GamePageViewModel : ObservableObject
         if (card.IsSelected)
         {
             card.IsSelected = !card.IsSelected;
-            HighestCardRank = Player.GetHandRank().ToString();
+            HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
             return;
         }
 
@@ -130,13 +139,13 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         card.IsSelected = !card.IsSelected;
-        HighestCardRank = Player.GetHandRank().ToString();
+        HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
     }
 
 
     private void CalculateHand()
     {
-        var handPower = Player.GetHandRank();
+        var handPower = _handCalculationService.GetHandRank(Player.SelectedCards);
 
         EnemyHealth -= ((int)handPower + _attackBonus);
     }
