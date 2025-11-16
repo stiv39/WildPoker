@@ -94,7 +94,7 @@
             Command="{Binding GoToNextGameCommand}"
             HeightRequest="50"
             Text="Continue to next opponent"
-            WidthRequest="200" />
+            WidthRequest="250" />
 
     </Grid>
 </ContentPage>
