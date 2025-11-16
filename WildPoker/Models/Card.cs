@@ -18,8 +18,7 @@ public partial class Card : ObservableObject
         Rank = rank;
     }
 
-    public override string ToString() => $"{Rank} of {Suit}";
+    public string CardName => $"{Rank} of {Suit}";
 
     public void Select() { IsSelected = !IsSelected; }
-
 }

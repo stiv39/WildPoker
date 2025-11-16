@@ -50,9 +50,17 @@ public partial class GamePageViewModel : ObservableObject
     [ObservableProperty]
     private string _changeCardsButtonText;
 
+    [ObservableProperty]
+    private Card? _selectedCard;
+
+    [ObservableProperty]
+    private bool _playerLost;
+
+    [ObservableProperty]
+    private bool _playerWin;
+
     public void InitializeGame(string name)
     {
-        EnemyHealth = AppConstants.enemy_health;
         Player = new Player(name);
 
         InitNewGame(true);
@@ -83,15 +91,13 @@ public partial class GamePageViewModel : ObservableObject
 
         if (EnemyHealth <= 0)
         {
-            await Shell.Current.GoToAsync(nameof(ShopPage));
-            InitNewGame(false);
+            PlayerWin = true;
             return;
         }
 
         if (CurrentRound == AppConstants.max_round && EnemyHealth > 0)
         {
-            InitNewGame(true);
-            await Shell.Current.Navigation.PopToRootAsync();
+            PlayerLost = true;
             return;
         }
 
@@ -134,6 +140,8 @@ public partial class GamePageViewModel : ObservableObject
     [RelayCommand]
     private void ToggleCardSelection(Card card)
     {
+        SelectedCard = card;
+
         if (card.IsSelected)
         {
             card.IsSelected = !card.IsSelected;
@@ -148,6 +156,21 @@ public partial class GamePageViewModel : ObservableObject
 
         card.IsSelected = !card.IsSelected;
         HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
+    }
+
+    [RelayCommand]
+    private void StartNewGame() => InitNewGame(true);
+
+    [RelayCommand]
+    private async Task NavigateToMainMenu() => await Shell.Current.Navigation.PopToRootAsync();
+
+    [RelayCommand]
+    private async Task NavigateToShopPage()
+    {
+
+        await Shell.Current.GoToAsync(nameof(ShopPage));
+
+        InitNewGame(false);
     }
 
 
@@ -180,6 +203,9 @@ public partial class GamePageViewModel : ObservableObject
         Deck = new Deck();
         Deck.Shuffle();
         Player.Hand.Clear();
+        SelectedCard = null;
+        PlayerLost = false;
+        PlayerWin = false;
         FillHand();
     }
 

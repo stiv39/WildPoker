@@ -5,7 +5,7 @@ public enum HandRank
     None = 0,
     HighCard = 5,
     Pair = 10,
-    TwoPair = 20,
+    TwoPair = 25,
     ThreeOfKind = 100,
     Straight = 125,
     Flush = 150,

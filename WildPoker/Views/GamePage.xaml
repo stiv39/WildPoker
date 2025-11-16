@@ -6,6 +6,7 @@
     xmlns:constants="clr-namespace:WildPoker.Constants"
     xmlns:converters="clr-namespace:WildPoker.Converters"
     xmlns:models="clr-namespace:WildPoker.Models"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
     Title="MidgetSwaglord's Wild poker"
     x:DataType="viewModels:GamePageViewModel">
@@ -13,6 +14,8 @@
         <ResourceDictionary>
             <converters:CardImageConverter x:Key="CardImageConverter" />
             <converters:HandRankToNumberConverter x:Key="HandRankToNumberConverter" />
+            <converters:RankToNumberConverter x:Key="RankToNumberConverter" />
+            <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -40,6 +43,64 @@
                 HorizontalOptions="Start"
                 Text="{Binding EnemyName}" />
         </HorizontalStackLayout>
+
+        <!--  Player lost  -->
+        <Border
+            Grid.Row="2"
+            BackgroundColor="Red"
+            HorizontalOptions="Center"
+            IsVisible="{Binding PlayerLost}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Background="DarkGray">
+                <Label
+                    FontSize="50"
+                    Text="Haha you lost!"
+                    TextColor="Red" />
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Button
+                        BackgroundColor="Green"
+                        Command="{Binding StartNewGameCommand}"
+                        Text="Play again" />
+                    <Button
+                        BackgroundColor="DarkRed"
+                        Command="{Binding NavigateToMainMenuCommand}"
+                        Text="Go to menu"
+                        TextColor="White" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+        </Border>
+
+        <!--  Player win  -->
+        <Border
+            Grid.Row="2"
+            BackgroundColor="Red"
+            HorizontalOptions="Center"
+            IsVisible="{Binding PlayerWin}">
+            <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10" />
+            </Border.StrokeShape>
+            <VerticalStackLayout Background="DarkGray">
+                <Label
+                    FontSize="50"
+                    Text="Congratulations you won!"
+                    TextColor="Green" />
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="10">
+                    <Button
+                        BackgroundColor="Green"
+                        Command="{Binding NavigateToShopPageCommand}"
+                        Text="Continue" />
+                    <Button
+                        BackgroundColor="DarkRed"
+                        Command="{Binding NavigateToMainMenuCommand}"
+                        Text="Go to menu"
+                        TextColor="White" />
+                </HorizontalStackLayout>
+
+            </VerticalStackLayout>
+        </Border>
 
         <!--  Player Hand Section  -->
         <CollectionView
@@ -115,7 +176,7 @@
                     <DataTrigger
                         Binding="{Binding Card_change_count}"
                         TargetType="Button"
-                        Value="4">
+                        Value="3">
                         <Setter Property="IsEnabled" Value="False" />
                         <Setter Property="BackgroundColor" Value="Grey" />
                     </DataTrigger>
@@ -139,8 +200,32 @@
                 HeightRequest="80"
                 Text="{Binding PlayButtonText}"
                 WidthRequest="80" />
+            <HorizontalStackLayout.Triggers>
+                <DataTrigger
+                    Binding="{Binding PlayerLost}"
+                    TargetType="HorizontalStackLayout"
+                    Value="True">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
+            </HorizontalStackLayout.Triggers>
+
         </HorizontalStackLayout>
 
+        <VerticalStackLayout
+            Grid.Row="2"
+            Grid.RowSpan="2"
+            Grid.Column="1"
+            IsVisible="{Binding SelectedCard, Converter={StaticResource IsNotNullConverter}}">
+            <Label Margin="0,0,0,10" Text="{Binding SelectedCard.CardName}" />
+            <HorizontalStackLayout Margin="0,0,0,10">
+                <Label Text="Attack power: " />
+                <Label Text="{Binding SelectedCard.Rank, Converter={StaticResource RankToNumberConverter}}" />
+            </HorizontalStackLayout>
+            <ImageButton
+                HorizontalOptions="Start"
+                Source="{Binding SelectedCard, Converter={StaticResource CardImageConverter}}"
+                WidthRequest="80" />
+        </VerticalStackLayout>
 
     </Grid>
 </ContentPage>
