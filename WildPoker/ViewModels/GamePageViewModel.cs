@@ -146,7 +146,7 @@ public partial class GamePageViewModel : ObservableObject
         if (card.IsSelected)
         {
             card.IsSelected = !card.IsSelected;
-            HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
+            HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).HandRank.ToString();
             return;
         }
 
@@ -156,7 +156,7 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         card.IsSelected = !card.IsSelected;
-        HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
+        HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).HandRank.ToString();
     }
 
     [ObservableProperty]
@@ -192,9 +192,10 @@ public partial class GamePageViewModel : ObservableObject
 
     private void CalculateHandAndAttack()
     {
-        var handPower = _handCalculationService.GetHandRank(Player.SelectedCards);
+        var result = _handCalculationService.GetHandRank(Player.SelectedCards);
 
-        EnemyHealth -= ((int)handPower + _bonusResult.AttackIncrease);
+        EnemyHealth -= ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease);
+        HighestCardRank = "";
     }
 
     private void InitNewGame(bool reset)
@@ -222,6 +223,7 @@ public partial class GamePageViewModel : ObservableObject
         SelectedCard = null;
         PlayerLost = false;
         PlayerWin = false;
+        SelectedFlag = null;
         FillHand();
     }
 

@@ -1,23 +1,38 @@
-﻿using WildPoker.Models;
+﻿using WildPoker.Converters;
+using WildPoker.Models;
 using WildPoker.Models.Enums;
 
 namespace WildPoker.Services;
 
 public interface IHandCalculationService
 {
-    HandRank GetHandRank(List<Card> hand);
+    HandRankResult GetHandRank(List<Card> hand);
     BonusResult CalculateFlagBonus(List<Flag> playerFlags);
 }
-
 public class HandCalculationService : IHandCalculationService
 {
-    public HandRank GetHandRank(List<Card> hand)
+    private readonly RankToNumberConverter _converter = new();
+
+    private int CalculateCardsPower(List<Card> hand)
+    {
+        var calculatedRank = 0;
+
+        foreach (var card in hand)
+        {
+            var value = _converter.Convert(card.Rank, null, null, null);
+            calculatedRank = calculatedRank + (int)value;
+        }
+
+        return calculatedRank;
+    }
+
+    public HandRankResult GetHandRank(List<Card> hand)
     {
         var count = hand.Count;
 
         if (count == 0)
         {
-            return HandRank.None;
+            return new HandRankResult(HandRank.None, 0);
         }
 
         var sortedHand = hand.OrderBy(c => c.Rank).ToList();
@@ -34,24 +49,66 @@ public class HandCalculationService : IHandCalculationService
         // Check for combinations
         var rankCount = rankGroups.Select(g => g.Count()).OrderByDescending(c => c).ToList();
 
-        if (isFlush && isStraight)
-            return HandRank.StraightFlush;
-        if (count > 3 && rankCount[0] == 4)
-            return HandRank.FourOfKind;
-        if (count > 4 && rankCount[0] == 3 && rankCount[1] == 2)
-            return HandRank.FullHouse;
-        if (isFlush)
-            return HandRank.Flush;
-        if (isStraight)
-            return HandRank.Straight;
-        if (count > 2 && rankCount[0] == 3)
-            return HandRank.ThreeOfKind;
-        if (count > 3 && rankCount[0] == 2 && rankCount[1] == 2)
-            return HandRank.TwoPair;
-        if (count > 1 && rankCount[0] == 2)
-            return HandRank.Pair;
+        List<Card> handCards = new List<Card>(); // To store cards that are part of the hand rank
 
-        return HandRank.HighCard;
+        if (isFlush && isStraight)
+        {
+            handCards = sortedHand; // All cards in a straight flush are part of the hand
+            return new HandRankResult(HandRank.StraightFlush, CalculateCardsPower(handCards));
+        }
+
+        if (count > 3 && rankCount[0] == 4)
+        {
+            var fourOfAKindCards = rankGroups.First(g => g.Count() == 4).ToList();
+            handCards.AddRange(fourOfAKindCards); // Add four of a kind cards
+            return new HandRankResult(HandRank.FourOfKind, CalculateCardsPower(handCards));
+        }
+
+        if (count > 4 && rankCount[0] == 3 && rankCount[1] == 2)
+        {
+            var threeOfAKindCards = rankGroups.First(g => g.Count() == 3).ToList();
+            var pairCards = rankGroups.First(g => g.Count() == 2).ToList();
+            handCards.AddRange(threeOfAKindCards);
+            handCards.AddRange(pairCards); // Add full house cards
+            return new HandRankResult(HandRank.FullHouse, CalculateCardsPower(handCards));
+        }
+
+        if (isFlush)
+        {
+            handCards = sortedHand; // All cards are part of the flush
+            return new HandRankResult(HandRank.Flush, CalculateCardsPower(handCards));
+        }
+
+        if (isStraight)
+        {
+            handCards = sortedHand; // All cards are part of the straight
+            return new HandRankResult(HandRank.Straight, CalculateCardsPower(handCards));
+        }
+
+        if (count > 2 && rankCount[0] == 3)
+        {
+            var threeOfAKindCards = rankGroups.First(g => g.Count() == 3).ToList();
+            handCards.AddRange(threeOfAKindCards); // Add three of a kind cards
+            return new HandRankResult(HandRank.ThreeOfKind, CalculateCardsPower(handCards));
+        }
+
+        if (count > 3 && rankCount[0] == 2 && rankCount[1] == 2)
+        {
+            var pairCards1 = rankGroups.First(g => g.Count() == 2).ToList();
+            var pairCards2 = rankGroups.Skip(1).First(g => g.Count() == 2).ToList();
+            handCards.AddRange(pairCards1);
+            handCards.AddRange(pairCards2); // Add two pair cards
+            return new HandRankResult(HandRank.TwoPair, CalculateCardsPower(handCards));
+        }
+
+        if (count > 1 && rankCount[0] == 2)
+        {
+            var pairCards = rankGroups.First(g => g.Count() == 2).ToList();
+            handCards.AddRange(pairCards); // Add pair cards
+            return new HandRankResult(HandRank.Pair, CalculateCardsPower(handCards));
+        }
+
+        return new HandRankResult(HandRank.HighCard, (int)sortedHand.Last().Rank);
     }
 
     public BonusResult CalculateFlagBonus(List<Flag> playerFlags)
@@ -86,6 +143,19 @@ public class HandCalculationService : IHandCalculationService
         }
 
         return bonus;
+    }
+}
+
+public class HandRankResult
+{
+    public HandRank HandRank { get; }
+
+    public int CardDmg { get; }
+
+    public HandRankResult(HandRank rank, int dmg)
+    {
+        HandRank = rank;
+        CardDmg = dmg;
     }
 }
 
