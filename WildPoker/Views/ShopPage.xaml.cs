@@ -9,5 +9,7 @@ public partial class ShopPage : ContentPage
 		InitializeComponent();
 
 		BindingContext = vm;
+
+		vm.Initialize();
 	}
 }

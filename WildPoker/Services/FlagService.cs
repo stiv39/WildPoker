@@ -1,0 +1,25 @@
+﻿using WildPoker.Models;
+using WildPoker.Models.Enums;
+
+namespace WildPoker.Services;
+
+public interface IFlagService
+{
+    public List<Flag> GetFlags();
+}
+
+public class FlagService : IFlagService
+{
+    private readonly List<Flag> _flags = [
+        new Flag("That hurts", "Increase attack damage", FlagBonus.AttackFlat, 10),
+        new Flag("Big hands", "Increase number of cards", FlagBonus.IncreaseCards, 1),
+        new Flag("Safe bet", "Increase number of turns", FlagBonus.IncreasePlay, 1),
+        new Flag("Picky picker", "Increase number of changes", FlagBonus.IncreaseChanges, 1),
+        ];
+
+    public List<Flag> GetFlags()
+    {
+        Random random = new Random();
+        return [.. _flags.OrderBy(x => random.Next()).Take(3)];
+    }
+}

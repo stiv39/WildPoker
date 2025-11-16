@@ -3,59 +3,97 @@
     x:Class="WildPoker.Views.ShopPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:WildPoker.Models"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
     Title="ShopPage"
     x:DataType="viewModels:ShopPageViewModel">
-    <ScrollView Padding="20">
-        <VerticalStackLayout HorizontalOptions="Center" Spacing="20">
+    <ContentPage.Resources>
+        <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
+    </ContentPage.Resources>
 
-            <!--  Title  -->
-            <Label
-                FontAttributes="Bold"
-                FontSize="24"
-                HorizontalOptions="Center"
-                Text="Shop"
-                TextColor="Black" />
+    <Grid ColumnDefinitions="2*, *" RowDefinitions="*, 2*, *">
+        <Label
+            Grid.Row="0"
+            FontAttributes="Bold"
+            FontSize="24"
+            HorizontalOptions="Center"
+            Text="Shop"
+            TextColor="White" />
 
-            <!--  Flags Section  -->
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="20">
 
-                <!--  Flag 1 Button  -->
-                <Button
-                    x:Name="FlagButton1"
-                    Command="{Binding AddBonusCommand}"
-                    HeightRequest="150"
-                    HorizontalOptions="Center"
-                    ImageSource="flagplaceholder.png"
-                    Text="Flag 1"
-                    VerticalOptions="Center"
-                    WidthRequest="150" />
+        <CollectionView
+            Grid.Row="1"
+            Grid.Column="0"
+            HorizontalOptions="Center"
+            ItemsSource="{Binding Flags}"
+            SelectionMode="None"
+            VerticalOptions="Start">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
+            </CollectionView.ItemsLayout>
 
-                <!--  Flag 2 Button  -->
-                <Button
-                    x:Name="FlagButton2"
-                    HeightRequest="150"
-                    HorizontalOptions="Center"
-                    ImageSource="flagplaceholder.png"
-                    Text="Flag 2"
-                    VerticalOptions="Center"
-                    WidthRequest="150" />
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Flag">
+                    <VerticalStackLayout
+                        Margin="8"
+                        Padding="5"
+                        HeightRequest="140"
+                        IsClippedToBounds="False"
+                        WidthRequest="100"
+                        ZIndex="1">
+                        <Image
+                            HeightRequest="50"
+                            Source="flagplaceholder.png"
+                            WidthRequest="50">
+                            <Image.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
+                            </Image.GestureRecognizers>
+                        </Image>
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
 
-                <!--  Flag 3 Button  -->
-                <Button
-                    x:Name="FlagButton3"
-                    HeightRequest="150"
-                    HorizontalOptions="Center"
-                    ImageSource="flagplaceholder.png"
-                    Text="Flag 3"
-                    VerticalOptions="Center"
-                    WidthRequest="150" />
+        <VerticalStackLayout
+            Grid.Row="1"
+            Grid.Column="1"
+            IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNotNullConverter}}">
+            <HorizontalStackLayout Spacing="50">
+                <VerticalStackLayout>
+                    <Label Text="{Binding SelectedFlag.Name}" />
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="{Binding SelectedFlag.BonusText}" />
+                                <Span Text=" by " />
+                                <Span Text="{Binding SelectedFlag.BonusValue}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </VerticalStackLayout>
 
+                <Image Source="flagplaceholder.png" WidthRequest="50" />
             </HorizontalStackLayout>
 
-            <Button Command="{Binding GoToNextGameCommand}" Text="Go to next game" />
 
+            <Button
+                Margin="50"
+                BackgroundColor="Green"
+                Command="{Binding AddBonusCommand}"
+                HeightRequest="50"
+                HorizontalOptions="Start"
+                Text="Add bonus"
+                WidthRequest="200" />
         </VerticalStackLayout>
-    </ScrollView>
 
+
+        <Button
+            Grid.Row="2"
+            Command="{Binding GoToNextGameCommand}"
+            HeightRequest="50"
+            Text="Continue to next opponent"
+            WidthRequest="200" />
+
+    </Grid>
 </ContentPage>

@@ -1,0 +1,9 @@
+﻿namespace WildPoker.Models.Enums;
+
+public enum FlagBonus
+{
+    AttackFlat,
+    IncreaseCards,
+    IncreaseChanges,
+    IncreasePlay
+}

@@ -25,11 +25,9 @@ public partial class Player : ObservableObject
 
         Hand.Clear();
 
-        foreach (var card in sortedHand) 
-            {
+        foreach (var card in sortedHand)
+        {
             Hand.Add(card);
-            }
-
-
+        }
     }
 }

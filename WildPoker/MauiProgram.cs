@@ -29,13 +29,14 @@ namespace WildPoker
             builder.Services.AddSingleton<RulesPage>();
             builder.Services.AddSingleton<RulesPageViewModel>();
 
-            builder.Services.AddSingleton<ShopPage>();
-            builder.Services.AddSingleton<ShopPageViewModel>();
+            builder.Services.AddTransient<ShopPage>();
+            builder.Services.AddTransient<ShopPageViewModel>();
 
             builder.Services.AddSingleton<GamePage>();
             builder.Services.AddSingleton<GamePageViewModel>();
 
             builder.Services.AddScoped<IHandCalculationService, HandCalculationService>();
+            builder.Services.AddSingleton<IFlagService, FlagService>();
 
 #if DEBUG
     		builder.Logging.AddDebug();
