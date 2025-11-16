@@ -16,10 +16,8 @@ public partial class GamePageViewModel : ObservableObject
         _handCalculationService = handCalculationService;
     }
 
-    public int Max_round => AppConstants.max_round;
-    public int Max_card_change => AppConstants.max_change_cards_count;
-
-    private int _attackBonus = 0;
+    public int Max_round => AppConstants.max_round + _bonusResult.PlayIncrease;
+    public int Max_card_change => AppConstants.max_change_cards_count + _bonusResult.ChangeIncrease;
 
     [ObservableProperty]
     private int _card_change_count;
@@ -59,6 +57,8 @@ public partial class GamePageViewModel : ObservableObject
     [ObservableProperty]
     private bool _playerWin;
 
+    private BonusResult _bonusResult = new BonusResult();
+
     public void InitializeGame(string name)
     {
         Player = new Player(name);
@@ -70,8 +70,9 @@ public partial class GamePageViewModel : ObservableObject
 
     private void FillHand()
     {
+        int maxNumberOfCardsInHand = AppConstants.max_number_of_player_cards + _bonusResult.CardIncrease;
 
-        for (int i = Player.Hand.Count; i < AppConstants.max_number_of_player_cards; i++)
+        for (int i = Player.Hand.Count; i < maxNumberOfCardsInHand; i++)
         {
             Player.Hand.Add(Deck.Draw());
         }
@@ -87,7 +88,7 @@ public partial class GamePageViewModel : ObservableObject
             return;
         }
 
-        CalculateHand();
+        CalculateHandAndAttack();
 
         if (EnemyHealth <= 0)
         {
@@ -95,7 +96,7 @@ public partial class GamePageViewModel : ObservableObject
             return;
         }
 
-        if (CurrentRound == AppConstants.max_round && EnemyHealth > 0)
+        if (CurrentRound == Max_round && EnemyHealth > 0)
         {
             PlayerLost = true;
             return;
@@ -158,6 +159,21 @@ public partial class GamePageViewModel : ObservableObject
         HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).ToString();
     }
 
+    [ObservableProperty]
+    private Flag? _selectedFlag;
+
+    [RelayCommand]
+    private void ToggleFlagSelection(Flag flag)
+    {
+        if (SelectedFlag == flag)
+        {
+            SelectedFlag = null;
+            return;
+        }
+
+        SelectedFlag = flag;
+    }
+
     [RelayCommand]
     private void StartNewGame() => InitNewGame(true);
 
@@ -174,11 +190,11 @@ public partial class GamePageViewModel : ObservableObject
     }
 
 
-    private void CalculateHand()
+    private void CalculateHandAndAttack()
     {
         var handPower = _handCalculationService.GetHandRank(Player.SelectedCards);
 
-        EnemyHealth -= ((int)handPower + _attackBonus);
+        EnemyHealth -= ((int)handPower + _bonusResult.AttackIncrease);
     }
 
     private void InitNewGame(bool reset)
@@ -194,7 +210,7 @@ public partial class GamePageViewModel : ObservableObject
 
         if (reset)
         {
-            _attackBonus = 0;
+            _bonusResult = new BonusResult();
         }
 
         UpdateChangeCardsButtonText();
@@ -212,5 +228,19 @@ public partial class GamePageViewModel : ObservableObject
     private void UpdatePlayButtonText() => PlayButtonText = $"Play\n {CurrentRound}/{Max_round}";
     private void UpdateChangeCardsButtonText() => ChangeCardsButtonText = $"Change\n   {Card_change_count}/{Max_card_change}";
 
-    public void AddBonus(int bonus) => _attackBonus += bonus;
+    public void AddBonus(Flag flag)
+    {
+        var flagAlreadyThere = Player.Flags.FirstOrDefault(x => x.Name == flag.Name);
+        if (flagAlreadyThere != null)
+        {
+            Player.Flags.Remove(flagAlreadyThere);
+            flag.LevelUp();
+        }
+
+        Player.Flags.Add(flag);
+
+        _bonusResult = _handCalculationService.CalculateFlagBonus([.. Player.Flags]);
+
+        InitNewGame(false);
+    }
 }

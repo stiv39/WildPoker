@@ -1,7 +1,5 @@
-﻿using CommunityToolkit.Maui.Core.Extensions;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System.Collections.ObjectModel;
-using WildPoker.Models.Enums;
 
 namespace WildPoker.Models;
 
@@ -9,6 +7,8 @@ public partial class Player : ObservableObject
 {
     public string Name { get; }
     public ObservableCollection<Card> Hand { get; } = [];
+
+    public ObservableCollection<Flag> Flags { get; } = [];
 
     public List<Card> SelectedCards => [.. Hand.Where(x => x.IsSelected)];
 

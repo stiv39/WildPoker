@@ -6,6 +6,7 @@ namespace WildPoker.Services;
 public interface IHandCalculationService
 {
     HandRank GetHandRank(List<Card> hand);
+    BonusResult CalculateFlagBonus(List<Flag> playerFlags);
 }
 
 public class HandCalculationService : IHandCalculationService
@@ -52,4 +53,56 @@ public class HandCalculationService : IHandCalculationService
 
         return HandRank.HighCard;
     }
+
+    public BonusResult CalculateFlagBonus(List<Flag> playerFlags)
+    {
+        var bonus = new BonusResult();
+
+        foreach (var flag in playerFlags)
+        {
+            if (flag.Bonus == FlagBonus.IncreasePlay)
+            {
+                bonus.PlayIncrease = flag.CalculatedBonus;
+                continue;
+            }
+
+            if (flag.Bonus == FlagBonus.IncreaseChanges)
+            {
+                bonus.ChangeIncrease = flag.CalculatedBonus;
+                continue;
+            }
+
+            if (flag.Bonus == FlagBonus.IncreaseCards)
+            {
+                bonus.CardIncrease = flag.CalculatedBonus;
+                continue;
+            }
+
+            if (flag.Bonus == FlagBonus.AttackFlat)
+            {
+                bonus.AttackIncrease = flag.CalculatedBonus;
+                continue;
+            }
+        }
+
+        return bonus;
+    }
+}
+
+public class BonusResult
+{
+    public int CardIncrease { get; set; } = 0;
+    public int PlayIncrease { get; set; } = 0;
+    public int AttackIncrease { get; set; } = 0;
+    public int ChangeIncrease { get; set; } = 0;
+
+    public bool AnyBonusApplied => CardIncrease > 0 || PlayIncrease > 0 || ChangeIncrease > 0 || AttackIncrease > 0;
+
+    public bool CardIncreaseBonusApplied => CardIncrease > 0;
+
+    public bool PlayIncreaseBonusApplied => PlayIncrease > 0;
+
+    public bool AttackIncreaseBonusApplied => AttackIncrease > 0;
+
+    public bool ChangeIncreaseBonusApplied => ChangeIncrease > 0;
 }

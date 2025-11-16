@@ -62,7 +62,7 @@ public partial class ShopPageViewModel : ObservableObject
     {
         var toast = Toast.Make("BONUS ADDED!!", ToastDuration.Short);
         await toast.Show();
-        _gamePageViewModel.AddBonus(10);
+        _gamePageViewModel.AddBonus(SelectedFlag);
         await Shell.Current.GoToAsync(nameof(GamePage));
     }
 }

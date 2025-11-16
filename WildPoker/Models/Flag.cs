@@ -18,6 +18,11 @@ public partial class Flag : ObservableObject
 
     public int BonusValue { get; }
 
+    public int CalculatedBonus => BonusValue * Level;
+
+    private int _level { get; set; } = 1;
+    public int Level { get => _level; }
+
     public Flag(string name, string bonusText, FlagBonus bonus, int bonusValue)
     {
         Name = name;
@@ -25,4 +30,6 @@ public partial class Flag : ObservableObject
         BonusText = bonusText;
         BonusValue = bonusValue;
     }
+
+    public void LevelUp() => _level++;
 }
