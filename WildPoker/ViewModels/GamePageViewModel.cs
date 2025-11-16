@@ -44,6 +44,12 @@ public partial class GamePageViewModel : ObservableObject
     [ObservableProperty]
     private string _highestCardRank;
 
+    [ObservableProperty]
+    private string _playButtonText;
+
+    [ObservableProperty]
+    private string _changeCardsButtonText;
+
     public void InitializeGame(string name)
     {
         EnemyHealth = AppConstants.enemy_health;
@@ -85,7 +91,7 @@ public partial class GamePageViewModel : ObservableObject
         if (CurrentRound == AppConstants.max_round && EnemyHealth > 0)
         {
             InitNewGame(true);
-            await Shell.Current.GoToAsync(nameof(MainPage));
+            await Shell.Current.Navigation.PopToRootAsync();
             return;
         }
 
@@ -94,6 +100,7 @@ public partial class GamePageViewModel : ObservableObject
         FillHand();
 
         CurrentRound++;
+        UpdatePlayButtonText();
     }
 
     [RelayCommand]
@@ -105,6 +112,7 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         Card_change_count++;
+        UpdateChangeCardsButtonText();
         RemoveSelectedCardsFromHand();
 
         FillHand();
@@ -153,13 +161,12 @@ public partial class GamePageViewModel : ObservableObject
     private void InitNewGame(bool reset)
     {
         CurrentRound = 1;
-
         _enemyCount = reset ? 1 : _enemyCount + 1;
 
         Card_change_count = 0;
 
         EnemyHealth = _enemyCount * AppConstants.enemy_health;
-        EnemyName = $"Enemy {_enemyCount}";
+        EnemyName = $"Castle {_enemyCount}";
         HighestCardRank = "";
 
         if (reset)
@@ -167,11 +174,17 @@ public partial class GamePageViewModel : ObservableObject
             _attackBonus = 0;
         }
 
+        UpdateChangeCardsButtonText();
+        UpdatePlayButtonText();
+
         Deck = new Deck();
         Deck.Shuffle();
         Player.Hand.Clear();
         FillHand();
     }
+
+    private void UpdatePlayButtonText() => PlayButtonText = $"Play\n {CurrentRound}/{Max_round}";
+    private void UpdateChangeCardsButtonText() => ChangeCardsButtonText = $"Change\n   {Card_change_count}/{Max_card_change}";
 
     public void AddBonus(int bonus) => _attackBonus += bonus;
 }
