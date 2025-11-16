@@ -140,7 +140,7 @@ public partial class GamePageViewModel : ObservableObject
     [RelayCommand]
     private void ToggleCardSelection(Card card)
     {
-        SelectedCard = card;
+        SelectedCard = SelectedCard == card ? null : card;
 
         if (card.IsSelected)
         {

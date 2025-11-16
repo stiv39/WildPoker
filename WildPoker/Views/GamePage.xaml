@@ -207,6 +207,12 @@
                     Value="True">
                     <Setter Property="IsVisible" Value="False" />
                 </DataTrigger>
+                <DataTrigger
+                    Binding="{Binding PlayerWin}"
+                    TargetType="HorizontalStackLayout"
+                    Value="True">
+                    <Setter Property="IsVisible" Value="False" />
+                </DataTrigger>
             </HorizontalStackLayout.Triggers>
 
         </HorizontalStackLayout>
