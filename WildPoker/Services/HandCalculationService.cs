@@ -32,7 +32,7 @@ public class HandCalculationService : IHandCalculationService
 
         if (count == 0)
         {
-            return new HandRankResult(HandRank.None, 0);
+            return new HandRankResult(HandRank.None, 0, []);
         }
 
         var sortedHand = hand.OrderBy(c => c.Rank).ToList();
@@ -54,14 +54,14 @@ public class HandCalculationService : IHandCalculationService
         if (isFlush && isStraight)
         {
             handCards = sortedHand; // All cards in a straight flush are part of the hand
-            return new HandRankResult(HandRank.StraightFlush, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.StraightFlush, CalculateCardsPower(handCards), handCards);
         }
 
         if (count > 3 && rankCount[0] == 4)
         {
             var fourOfAKindCards = rankGroups.First(g => g.Count() == 4).ToList();
             handCards.AddRange(fourOfAKindCards); // Add four of a kind cards
-            return new HandRankResult(HandRank.FourOfKind, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.FourOfKind, CalculateCardsPower(handCards), handCards);
         }
 
         if (count > 4 && rankCount[0] == 3 && rankCount[1] == 2)
@@ -70,26 +70,26 @@ public class HandCalculationService : IHandCalculationService
             var pairCards = rankGroups.First(g => g.Count() == 2).ToList();
             handCards.AddRange(threeOfAKindCards);
             handCards.AddRange(pairCards); // Add full house cards
-            return new HandRankResult(HandRank.FullHouse, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.FullHouse, CalculateCardsPower(handCards), handCards);
         }
 
         if (isFlush)
         {
             handCards = sortedHand; // All cards are part of the flush
-            return new HandRankResult(HandRank.Flush, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.Flush, CalculateCardsPower(handCards), handCards);
         }
 
         if (isStraight)
         {
             handCards = sortedHand; // All cards are part of the straight
-            return new HandRankResult(HandRank.Straight, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.Straight, CalculateCardsPower(handCards), handCards);
         }
 
         if (count > 2 && rankCount[0] == 3)
         {
             var threeOfAKindCards = rankGroups.First(g => g.Count() == 3).ToList();
             handCards.AddRange(threeOfAKindCards); // Add three of a kind cards
-            return new HandRankResult(HandRank.ThreeOfKind, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.ThreeOfKind, CalculateCardsPower(handCards), handCards);
         }
 
         if (count > 3 && rankCount[0] == 2 && rankCount[1] == 2)
@@ -98,17 +98,17 @@ public class HandCalculationService : IHandCalculationService
             var pairCards2 = rankGroups.Skip(1).First(g => g.Count() == 2).ToList();
             handCards.AddRange(pairCards1);
             handCards.AddRange(pairCards2); // Add two pair cards
-            return new HandRankResult(HandRank.TwoPair, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.TwoPair, CalculateCardsPower(handCards), handCards);
         }
 
         if (count > 1 && rankCount[0] == 2)
         {
             var pairCards = rankGroups.First(g => g.Count() == 2).ToList();
             handCards.AddRange(pairCards); // Add pair cards
-            return new HandRankResult(HandRank.Pair, CalculateCardsPower(handCards));
+            return new HandRankResult(HandRank.Pair, CalculateCardsPower(handCards), handCards);
         }
 
-        return new HandRankResult(HandRank.HighCard, (int)sortedHand.Last().Rank);
+        return new HandRankResult(HandRank.HighCard, (int)sortedHand.Last().Rank, [sortedHand.Last()]);
     }
 
     public BonusResult CalculateFlagBonus(List<Flag> playerFlags)
@@ -152,10 +152,13 @@ public class HandRankResult
 
     public int CardDmg { get; }
 
-    public HandRankResult(HandRank rank, int dmg)
+    public List<Card> CountedCards { get; } = [];
+
+    public HandRankResult(HandRank rank, int dmg, List<Card> countedCards)
     {
         HandRank = rank;
         CardDmg = dmg;
+        CountedCards = countedCards;
     }
 }
 

@@ -1,5 +1,4 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using WildPoker.Models.Enums;
 
 namespace WildPoker.Models;
@@ -20,5 +19,7 @@ public partial class Card : ObservableObject
 
     public string CardName => $"{Rank} of {Suit}";
 
-    public void Select() { IsSelected = !IsSelected; }
+    public bool IsRed => Suit is CardSuit.Diamonds or CardSuit.Hearts;
+
+    public bool IsBlack => Suit is CardSuit.Clubs or CardSuit.Spades;
 }

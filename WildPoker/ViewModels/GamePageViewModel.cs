@@ -194,7 +194,20 @@ public partial class GamePageViewModel : ObservableObject
     {
         var result = _handCalculationService.GetHandRank(Player.SelectedCards);
 
-        EnemyHealth -= ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease);
+        var blackCardBonus = Player.Flags.FirstOrDefault(x => x.Bonus == Models.Enums.FlagBonus.BuffBlackCards);
+        var isBlackCardBonusActive = blackCardBonus != null;
+        var numberOfBlackCards = isBlackCardBonusActive ? result.CountedCards.Where(x => x.IsBlack).Count() : 0;
+        var blackCardsBonusCalculated = isBlackCardBonusActive ? blackCardBonus.CalculatedBonus * numberOfBlackCards : 0;
+
+
+        var redCardBonus = Player.Flags.FirstOrDefault(x => x.Bonus == Models.Enums.FlagBonus.BuffRedCards);
+        var isRedCardsBonusActive = redCardBonus != null;
+        var numberOfRedCards = isRedCardsBonusActive ? result.CountedCards.Where(x => x.IsRed).Count() : 0;
+        var redCardsBonusCalculated = isRedCardsBonusActive ? redCardBonus.CalculatedBonus * numberOfRedCards : 0;
+
+        var enemyHpCalculated = EnemyHealth - ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated);
+
+        EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
         HighestCardRank = "";
     }
 

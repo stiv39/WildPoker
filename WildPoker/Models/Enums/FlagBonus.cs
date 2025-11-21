@@ -5,5 +5,7 @@ public enum FlagBonus
     AttackFlat,
     IncreaseCards,
     IncreaseChanges,
-    IncreasePlay
+    IncreasePlay,
+    BuffRedCards,
+    BuffBlackCards,
 }

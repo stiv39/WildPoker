@@ -15,6 +15,8 @@ public class FlagService : IFlagService
         new Flag("Big hands", "Increase number of cards", FlagBonus.IncreaseCards, 1),
         new Flag("Safe bet", "Increase number of turns", FlagBonus.IncreasePlay, 1),
         new Flag("Picky picker", "Increase number of changes", FlagBonus.IncreaseChanges, 1),
+        new Flag("Red lover", "Increase attack damage of diamonds and hearths", FlagBonus.BuffRedCards, 5),
+        new Flag("Always bet on black", "Increase attack damage of spades and clubs", FlagBonus.BuffBlackCards, 5),
         ];
 
     public List<Flag> GetFlags()
