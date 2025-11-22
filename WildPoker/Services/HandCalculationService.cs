@@ -108,7 +108,7 @@ public class HandCalculationService : IHandCalculationService
             return new HandRankResult(HandRank.Pair, CalculateCardsPower(handCards), handCards);
         }
 
-        return new HandRankResult(HandRank.HighCard, (int)sortedHand.Last().Rank, [sortedHand.Last()]);
+        return new HandRankResult(HandRank.HighCard, CalculateCardsPower([sortedHand.Last()]), [sortedHand.Last()]);
     }
 
     public BonusResult CalculateFlagBonus(List<Flag> playerFlags)
