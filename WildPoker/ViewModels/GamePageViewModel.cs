@@ -192,24 +192,7 @@ public partial class GamePageViewModel : ObservableObject
 
     private void CalculateHandAndAttack()
     {
-        var result = _handCalculationService.GetHandRank(Player.SelectedCards);
-
-        var blackCardBonus = Player.Flags.FirstOrDefault(x => x.Bonus == Models.Enums.FlagBonus.BuffBlackCards);
-        var isBlackCardBonusActive = blackCardBonus != null;
-        var numberOfBlackCards = isBlackCardBonusActive ? result.CountedCards.Where(x => x.IsBlack).Count() : 0;
-        var blackCardsBonusCalculated = isBlackCardBonusActive ? blackCardBonus.CalculatedBonus * numberOfBlackCards : 0;
-
-
-        var redCardBonus = Player.Flags.FirstOrDefault(x => x.Bonus == Models.Enums.FlagBonus.BuffRedCards);
-        var isRedCardsBonusActive = redCardBonus != null;
-        var numberOfRedCards = isRedCardsBonusActive ? result.CountedCards.Where(x => x.IsRed).Count() : 0;
-        var redCardsBonusCalculated = isRedCardsBonusActive ? redCardBonus.CalculatedBonus * numberOfRedCards : 0;
-
-        var firstRoundBonusDmg = CurrentRound == 1 ? _bonusResult.FirstAttackDmgIncreaseApplied ? _bonusResult.FirstAttackDmgIncrease : 0 : 0;
-        var lastRoundBonusDmg = CurrentRound == Max_round ? _bonusResult.LastAttackDmgIncreaseApplied ? _bonusResult.LastAttackDmgIncrease : 0 : 0;
-
-        var enemyHpCalculated = EnemyHealth - ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated + firstRoundBonusDmg + lastRoundBonusDmg);
-
+        var enemyHpCalculated = EnemyHealth - _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round);
         EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
         HighestCardRank = "";
     }

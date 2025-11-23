@@ -7,8 +7,12 @@ namespace WildPoker.Services;
 public interface IHandCalculationService
 {
     HandRankResult GetHandRank(List<Card> hand);
+
     BonusResult CalculateFlagBonus(List<Flag> playerFlags);
+
+    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound);
 }
+
 public class HandCalculationService : IHandCalculationService
 {
     private readonly RankToNumberConverter _converter = new();
@@ -26,7 +30,12 @@ public class HandCalculationService : IHandCalculationService
         return calculatedRank;
     }
 
-    public HandRankResult GetHandRank(List<Card> hand)
+    public HandRankResult GetHandRank(List<Card> hand) => CalculateHandRank(hand);
+
+
+    public BonusResult CalculateFlagBonus(List<Flag> playerFlags) => CalculateHandBonus(playerFlags);
+
+    private HandRankResult CalculateHandRank(List<Card> hand)
     {
         var count = hand.Count;
 
@@ -111,50 +120,45 @@ public class HandCalculationService : IHandCalculationService
         return new HandRankResult(HandRank.HighCard, CalculateCardsPower([sortedHand.Last()]), [sortedHand.Last()]);
     }
 
-    public BonusResult CalculateFlagBonus(List<Flag> playerFlags)
+    private static BonusResult CalculateHandBonus(List<Flag> playerFlags)
     {
         var bonus = new BonusResult();
 
         foreach (var flag in playerFlags)
         {
-            if (flag.Bonus == FlagBonus.IncreasePlay)
+            switch (flag.Bonus)
             {
-                bonus.PlayIncrease = flag.CalculatedBonus;
-                continue;
-            }
-
-            if (flag.Bonus == FlagBonus.IncreaseChanges)
-            {
-                bonus.ChangeIncrease = flag.CalculatedBonus;
-                continue;
-            }
-
-            if (flag.Bonus == FlagBonus.IncreaseCards)
-            {
-                bonus.CardIncrease = flag.CalculatedBonus;
-                continue;
-            }
-
-            if (flag.Bonus == FlagBonus.AttackFlat)
-            {
-                bonus.AttackIncrease = flag.CalculatedBonus;
-                continue;
-            }
-            if (flag.Bonus == FlagBonus.FirstAttack)
-            {
-                bonus.FirstAttackDmgIncrease = flag.CalculatedBonus;
-                continue;
-            }
-            if (flag.Bonus == FlagBonus.LastAttack)
-            {
-                bonus.LastAttackDmgIncrease= flag.CalculatedBonus;
-                continue;
+                case FlagBonus.IncreasePlay: { bonus.PlayIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.IncreaseChanges: { bonus.ChangeIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.IncreaseCards: { bonus.CardIncrease = flag.CalculatedBonus;  break; }
+                case FlagBonus.AttackFlat: { bonus.AttackIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.FirstAttack: { bonus.FirstAttackDmgIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.LastAttack: { bonus.LastAttackDmgIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.BuffRedCards: { bonus.RedCardsDmgIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.BuffBlackCards: { bonus.BlackCardsDmgIncrease = flag.CalculatedBonus; break; }
             }
         }
 
         return bonus;
     }
+
+    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound)
+    {
+        var hand = CalculateHandRank(playerHand);
+        var bonus = CalculateHandBonus(playerFlags);
+
+        
+        var blackCardsBonusCalculated = bonus.BlackCardsDmgIncreaseApplied ? hand.CountedCards.Where(x => x.IsBlack).Count() * bonus.BlackCardsDmgIncrease : 0;
+        var redCardsBonusCalculated = bonus.RedCardsDmgIncreaseApplied ? hand.CountedCards.Where(x => x.IsRed).Count() * bonus.RedCardsDmgIncrease : 0;
+
+        var firstRoundBonusDmg = currentRound == 1 ? bonus.FirstAttackDmgIncreaseApplied ? bonus.FirstAttackDmgIncrease : 0 : 0;
+        var lastRoundBonusDmg = currentRound == maxRound ? bonus.LastAttackDmgIncreaseApplied ? bonus.LastAttackDmgIncrease : 0 : 0;
+
+        var together = (int)hand.HandRank + hand.CardDmg + bonus.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated + firstRoundBonusDmg + lastRoundBonusDmg;
+        return together;
+    }
 }
+
 
 public class HandRankResult
 {
@@ -174,14 +178,39 @@ public class HandRankResult
 
 public class BonusResult
 {
+    // number of cards in hand
     public int CardIncrease { get; set; } = 0;
+
+    // number of turns
     public int PlayIncrease { get; set; } = 0;
+
+    // flat attack dmg
     public int AttackIncrease { get; set; } = 0;
+
+    // number of cards change
     public int ChangeIncrease { get; set; } = 0;
+
+    // first round attack
     public int FirstAttackDmgIncrease { get; set; } = 0;
+
+    // last round attack
     public int LastAttackDmgIncrease { get; set; } = 0;
 
-    public bool AnyBonusApplied => CardIncrease > 0 || PlayIncrease > 0 || ChangeIncrease > 0 || AttackIncrease > 0;
+    // red cards in attack
+    public int RedCardsDmgIncrease { get; set; } = 0;
+
+    // black cards in attack
+    public int BlackCardsDmgIncrease { get; set; } = 0;
+
+    public bool AnyBonusApplied =>
+        CardIncreaseBonusApplied ||
+        PlayIncreaseBonusApplied ||
+        ChangeIncreaseBonusApplied ||
+        AttackIncreaseBonusApplied ||
+        FirstAttackDmgIncreaseApplied ||
+        LastAttackDmgIncreaseApplied ||
+        RedCardsDmgIncreaseApplied ||
+        BlackCardsDmgIncreaseApplied;
 
     public bool CardIncreaseBonusApplied => CardIncrease > 0;
 
@@ -194,4 +223,8 @@ public class BonusResult
     public bool FirstAttackDmgIncreaseApplied => FirstAttackDmgIncrease > 0;
 
     public bool LastAttackDmgIncreaseApplied => LastAttackDmgIncrease > 0;
+
+    public bool RedCardsDmgIncreaseApplied => RedCardsDmgIncrease > 0;
+    public bool BlackCardsDmgIncreaseApplied => BlackCardsDmgIncrease > 0;
 }
+
