@@ -140,6 +140,16 @@ public class HandCalculationService : IHandCalculationService
                 bonus.AttackIncrease = flag.CalculatedBonus;
                 continue;
             }
+            if (flag.Bonus == FlagBonus.FirstAttack)
+            {
+                bonus.FirstAttackDmgIncrease = flag.CalculatedBonus;
+                continue;
+            }
+            if (flag.Bonus == FlagBonus.LastAttack)
+            {
+                bonus.LastAttackDmgIncrease= flag.CalculatedBonus;
+                continue;
+            }
         }
 
         return bonus;
@@ -168,6 +178,8 @@ public class BonusResult
     public int PlayIncrease { get; set; } = 0;
     public int AttackIncrease { get; set; } = 0;
     public int ChangeIncrease { get; set; } = 0;
+    public int FirstAttackDmgIncrease { get; set; } = 0;
+    public int LastAttackDmgIncrease { get; set; } = 0;
 
     public bool AnyBonusApplied => CardIncrease > 0 || PlayIncrease > 0 || ChangeIncrease > 0 || AttackIncrease > 0;
 
@@ -178,4 +190,8 @@ public class BonusResult
     public bool AttackIncreaseBonusApplied => AttackIncrease > 0;
 
     public bool ChangeIncreaseBonusApplied => ChangeIncrease > 0;
+
+    public bool FirstAttackDmgIncreaseApplied => FirstAttackDmgIncrease > 0;
+
+    public bool LastAttackDmgIncreaseApplied => LastAttackDmgIncrease > 0;
 }

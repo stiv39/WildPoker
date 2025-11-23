@@ -8,4 +8,6 @@ public enum FlagBonus
     IncreasePlay,
     BuffRedCards,
     BuffBlackCards,
+    FirstAttack,
+    LastAttack
 }

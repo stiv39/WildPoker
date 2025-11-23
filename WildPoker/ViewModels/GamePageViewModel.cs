@@ -205,7 +205,10 @@ public partial class GamePageViewModel : ObservableObject
         var numberOfRedCards = isRedCardsBonusActive ? result.CountedCards.Where(x => x.IsRed).Count() : 0;
         var redCardsBonusCalculated = isRedCardsBonusActive ? redCardBonus.CalculatedBonus * numberOfRedCards : 0;
 
-        var enemyHpCalculated = EnemyHealth - ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated);
+        var firstRoundBonusDmg = CurrentRound == 1 ? _bonusResult.FirstAttackDmgIncreaseApplied ? _bonusResult.FirstAttackDmgIncrease : 0 : 0;
+        var lastRoundBonusDmg = CurrentRound == Max_round ? _bonusResult.LastAttackDmgIncreaseApplied ? _bonusResult.LastAttackDmgIncrease : 0 : 0;
+
+        var enemyHpCalculated = EnemyHealth - ((int)result.HandRank + result.CardDmg + _bonusResult.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated + firstRoundBonusDmg + lastRoundBonusDmg);
 
         EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
         HighestCardRank = "";
@@ -225,6 +228,7 @@ public partial class GamePageViewModel : ObservableObject
         if (reset)
         {
             _bonusResult = new BonusResult();
+            Player.Flags.Clear();
         }
 
         UpdateChangeCardsButtonText();

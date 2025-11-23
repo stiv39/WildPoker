@@ -40,17 +40,19 @@
                         Padding="5"
                         HeightRequest="140"
                         IsClippedToBounds="False"
-                        WidthRequest="100"
+                        WidthRequest="200"
                         ZIndex="1">
+                        <VerticalStackLayout.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
+                        </VerticalStackLayout.GestureRecognizers>
                         <Image
                             HeightRequest="50"
                             Source="flagplaceholder.png"
-                            WidthRequest="50">
-                            <Image.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
-                            </Image.GestureRecognizers>
-                        </Image>
-                        <Label FontAttributes="Bold" Text="{Binding Name}" />
+                            WidthRequest="50" />
+                        <Label
+                            FontAttributes="Bold"
+                            HorizontalOptions="Center"
+                            Text="{Binding Name}" />
                     </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

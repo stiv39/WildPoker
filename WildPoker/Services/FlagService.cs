@@ -17,6 +17,8 @@ public class FlagService : IFlagService
         new Flag("Picky picker", "Increase number of changes", FlagBonus.IncreaseChanges, 1),
         new Flag("Red lover", "Increase attack damage of diamonds and hearths", FlagBonus.BuffRedCards, 5),
         new Flag("Always bet on black", "Increase attack damage of spades and clubs", FlagBonus.BuffBlackCards, 5),
+        new Flag("First time always hurts", "Increase damage for first round", FlagBonus.FirstAttack, 100),
+        new Flag("Save the best for last", "Increase damage for last round", FlagBonus.LastAttack, 100),
         ];
 
     public List<Flag> GetFlags()
