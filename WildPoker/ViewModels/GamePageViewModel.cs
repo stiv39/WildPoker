@@ -192,7 +192,7 @@ public partial class GamePageViewModel : ObservableObject
 
     private void CalculateHandAndAttack()
     {
-        var enemyHpCalculated = EnemyHealth - _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round);
+        var enemyHpCalculated = EnemyHealth - _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round, Card_change_count, Max_card_change);
         EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
         HighestCardRank = "";
     }
@@ -239,7 +239,7 @@ public partial class GamePageViewModel : ObservableObject
             flag.LevelUp();
         }
 
-        Player.Flags.Add(flag);
+        Player.AddFlag(flag);
 
         _bonusResult = _handCalculationService.CalculateFlagBonus([.. Player.Flags]);
 

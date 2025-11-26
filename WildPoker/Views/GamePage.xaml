@@ -92,6 +92,14 @@
                         <Border Padding="10">
                             <VerticalStackLayout HorizontalOptions="Center">
                                 <Label Text="{Binding Name}" />
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span>Level:</Span>
+                                            <Span Text="{Binding Level}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
                             </VerticalStackLayout>
                         </Border>
                     </Frame>

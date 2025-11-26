@@ -1,4 +1,5 @@
-﻿using WildPoker.Converters;
+﻿using WildPoker.Constants;
+using WildPoker.Converters;
 using WildPoker.Models;
 using WildPoker.Models.Enums;
 
@@ -10,7 +11,7 @@ public interface IHandCalculationService
 
     BonusResult CalculateFlagBonus(List<Flag> playerFlags);
 
-    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound);
+    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound, int currentCardChange, int maxCardChange);
 }
 
 public class HandCalculationService : IHandCalculationService
@@ -136,13 +137,17 @@ public class HandCalculationService : IHandCalculationService
                 case FlagBonus.LastAttack: { bonus.LastAttackDmgIncrease = flag.CalculatedBonus; break; }
                 case FlagBonus.BuffRedCards: { bonus.RedCardsDmgIncrease = flag.CalculatedBonus; break; }
                 case FlagBonus.BuffBlackCards: { bonus.BlackCardsDmgIncrease = flag.CalculatedBonus; break; }
+
+                case FlagBonus.NotUsedAllFlagsSpaces: { bonus.NotUsedAllFlagsSpacesDmgIncrease = flag.CalculatedBonus; break; }
+                case FlagBonus.NotUsedAttacksBonus: { bonus.NotUsedAllAttacksDmgIncrese = flag.CalculatedBonus; break; }
+                case FlagBonus.NotUsedCardChangeBonus: { bonus.NotUsedChangesDmgIncrease = flag.CalculatedBonus; break; }
             }
         }
 
         return bonus;
     }
 
-    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound)
+    public int CalculateHandDamage(List<Card> playerHand, List<Flag> playerFlags, int currentRound, int maxRound, int cardChanges, int maxCardChanges)
     {
         var hand = CalculateHandRank(playerHand);
         var bonus = CalculateHandBonus(playerFlags);
@@ -154,7 +159,22 @@ public class HandCalculationService : IHandCalculationService
         var firstRoundBonusDmg = currentRound == 1 ? bonus.FirstAttackDmgIncreaseApplied ? bonus.FirstAttackDmgIncrease : 0 : 0;
         var lastRoundBonusDmg = currentRound == maxRound ? bonus.LastAttackDmgIncreaseApplied ? bonus.LastAttackDmgIncrease : 0 : 0;
 
-        var together = (int)hand.HandRank + hand.CardDmg + bonus.AttackIncrease + blackCardsBonusCalculated + redCardsBonusCalculated + firstRoundBonusDmg + lastRoundBonusDmg;
+        var notUsedAllFlagsDmg = bonus.IsNotUsedAllFlagsSpacesDmgIncreaseApplied ? playerFlags.Count < AppConstants.max_number_of_flags ? bonus.NotUsedAllFlagsSpacesDmgIncrease : 0 : 0;
+
+        var notUsedAllCardChangesDmg = bonus.IsNotUsedChangesDmgIncreaseApplied ? maxCardChanges > cardChanges ? (maxCardChanges - cardChanges) * bonus.NotUsedChangesDmgIncrease : 0 : 0;
+
+        var notUsedAttacksDmg = bonus.IsNotUsedAllAttacksDmgIncreaseApplied ? maxRound > currentRound ? (maxRound - currentRound) * bonus.NotUsedAllAttacksDmgIncrese : 0 : 0;
+
+        var together = (int)hand.HandRank
+            + hand.CardDmg
+            + bonus.AttackIncrease
+            + blackCardsBonusCalculated
+            + redCardsBonusCalculated
+            + firstRoundBonusDmg
+            + lastRoundBonusDmg
+            + notUsedAllFlagsDmg
+            + notUsedAllCardChangesDmg
+            + notUsedAttacksDmg;
         return together;
     }
 }
@@ -202,6 +222,10 @@ public class BonusResult
     // black cards in attack
     public int BlackCardsDmgIncrease { get; set; } = 0;
 
+    public int NotUsedAllAttacksDmgIncrese { get; set; } = 0;
+    public int NotUsedChangesDmgIncrease { get; set; } = 0;
+    public int NotUsedAllFlagsSpacesDmgIncrease { get; set; } = 0;
+
     public bool AnyBonusApplied =>
         CardIncreaseBonusApplied ||
         PlayIncreaseBonusApplied ||
@@ -210,7 +234,10 @@ public class BonusResult
         FirstAttackDmgIncreaseApplied ||
         LastAttackDmgIncreaseApplied ||
         RedCardsDmgIncreaseApplied ||
-        BlackCardsDmgIncreaseApplied;
+        BlackCardsDmgIncreaseApplied ||
+        IsNotUsedAllFlagsSpacesDmgIncreaseApplied ||
+        IsNotUsedAllAttacksDmgIncreaseApplied ||
+        IsNotUsedChangesDmgIncreaseApplied;
 
     public bool CardIncreaseBonusApplied => CardIncrease > 0;
 
@@ -226,5 +253,9 @@ public class BonusResult
 
     public bool RedCardsDmgIncreaseApplied => RedCardsDmgIncrease > 0;
     public bool BlackCardsDmgIncreaseApplied => BlackCardsDmgIncrease > 0;
+
+    public bool IsNotUsedAllAttacksDmgIncreaseApplied => NotUsedAllAttacksDmgIncrese > 0;
+    public bool IsNotUsedChangesDmgIncreaseApplied => NotUsedChangesDmgIncrease > 0;
+    public bool IsNotUsedAllFlagsSpacesDmgIncreaseApplied => NotUsedAllFlagsSpacesDmgIncrease > 0;
 }
 

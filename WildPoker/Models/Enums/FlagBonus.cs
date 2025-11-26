@@ -9,5 +9,8 @@ public enum FlagBonus
     BuffRedCards,
     BuffBlackCards,
     FirstAttack,
-    LastAttack
+    LastAttack,
+    NotUsedAttacksBonus,
+    NotUsedCardChangeBonus,
+    NotUsedAllFlagsSpaces
 }
