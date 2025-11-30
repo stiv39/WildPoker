@@ -31,5 +31,13 @@ public partial class Flag : ObservableObject
         BonusValue = bonusValue;
     }
 
+    public Flag(Flag flag)
+    {
+        Name = flag.Name;
+        Bonus = flag.Bonus;
+        BonusText = flag.BonusText;
+        BonusValue = flag.BonusValue;
+    }
+
     public void LevelUp() => _level++;
 }

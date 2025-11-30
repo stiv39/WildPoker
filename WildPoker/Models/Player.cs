@@ -39,4 +39,15 @@ public partial class Player : ObservableObject
             Flags.Add(flag);
         }
     }
+
+    public void RemoveFlag(Flag flag)
+    {
+        var flagExists = Flags.FirstOrDefault(x => x.Bonus == flag.Bonus);
+
+        if (flagExists != null)
+        {
+            Flags.Remove(flagExists);
+            OnPropertyChanged(nameof(Flags));
+        }
+    }
 }

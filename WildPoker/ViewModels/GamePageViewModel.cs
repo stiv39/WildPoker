@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Maui.Core.Extensions;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WildPoker.Constants;
 using WildPoker.Models;
@@ -236,13 +237,42 @@ public partial class GamePageViewModel : ObservableObject
         if (flagAlreadyThere != null)
         {
             Player.Flags.Remove(flagAlreadyThere);
-            flag.LevelUp();
+            var newFlag = new Flag(flag);
+            newFlag.LevelUp();
+
+            Player.Flags.Add(newFlag);
+
+            var flags = Player.Flags.ToList();
+
+            Player.Flags.Clear();
+
+            foreach(var f in flags)
+            {
+                Player.Flags.Add(f);
+            }
+
+            OnPropertyChanged(nameof(Player.Flags));
+        }
+        else
+        {
+            Player.AddFlag(flag);
         }
 
-        Player.AddFlag(flag);
 
-        _bonusResult = _handCalculationService.CalculateFlagBonus([.. Player.Flags]);
+
+        RefreshBonus();
 
         InitNewGame(false);
     }
+
+    public void RemovePlayerFlag(Flag f)
+    {
+        Player.RemoveFlag(f);
+
+        RefreshBonus();
+
+        InitNewGame(false);
+    }
+
+    private void RefreshBonus() => _bonusResult = _handCalculationService.CalculateFlagBonus([.. Player.Flags]);
 }

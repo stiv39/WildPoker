@@ -21,12 +21,21 @@ public partial class ShopPageViewModel : ObservableObject
     [ObservableProperty]
     private Flag? _selectedFlag = null;
 
+    [ObservableProperty]
+    private ObservableCollection<Flag> _playerFlags = [];
+
+    [ObservableProperty]
+    private bool _isExistingFlagSelected = false;
+
     public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService)
     {
         _gamePageViewModel = gamePageViewModel;
         _flagService = flagService;
 
         Initialize();
+
+        _playerFlags = gamePageViewModel.Player.Flags.ToObservableCollection();
+        OnPropertyChanged(nameof(PlayerFlags));
     }
 
     public void Initialize()
@@ -50,7 +59,20 @@ public partial class ShopPageViewModel : ObservableObject
             SelectedFlag = null;
             return;
         }
+        IsExistingFlagSelected = false;
+        SelectedFlag = flag;
+    }
 
+    [RelayCommand]
+    private void ToggleExistingFlagSelection(Flag flag)
+    {
+        if (SelectedFlag == flag)
+        {
+            SelectedFlag = null;
+            return;
+        }
+
+        IsExistingFlagSelected = true;
         SelectedFlag = flag;
     }
 
@@ -64,5 +86,19 @@ public partial class ShopPageViewModel : ObservableObject
         await toast.Show();
         _gamePageViewModel.AddBonus(SelectedFlag);
         await Shell.Current.GoToAsync(nameof(GamePage));
+    }
+
+    [RelayCommand]
+    private void RemovePlayerFlag(Flag f)
+    {
+        _gamePageViewModel.RemovePlayerFlag(f);
+
+        PlayerFlags = _gamePageViewModel.Player.Flags.ToObservableCollection();
+        OnPropertyChanged(nameof(PlayerFlags));
+
+        if (SelectedFlag != null && SelectedFlag.Equals(f))
+        {
+            SelectedFlag = null;
+        }
     }
 }
