@@ -11,11 +11,11 @@
     <Grid>
         <Image Aspect="AspectFill" Source="board_wood.png" />
 
-        <views:ScaleToFitLayout MinContentHeight="670" MinContentWidth="760">
+        <views:ScaleToFitLayout MinContentHeight="710" MinContentWidth="760">
             <Grid
                 x:Name="RootGrid"
                 Padding="10"
-                RowDefinitions="190, *"
+                RowDefinitions="190, *, Auto"
                 RowSpacing="8">
 
                 <!--  Castle on the battlefield  -->
@@ -125,6 +125,26 @@
                             Text="Exit" />
                     </VerticalStackLayout>
                 </VerticalStackLayout>
+
+                <!--  Early access note  -->
+                <Border
+                    x:Name="EarlyAccessNote"
+                    Grid.Row="2"
+                    Padding="20,8"
+                    HorizontalOptions="Center"
+                    Style="{StaticResource ParchmentPanel}">
+                    <Label Style="{StaticResource ParchmentText}">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span
+                                    FontAttributes="Bold"
+                                    Text="Early access version. "
+                                    TextColor="#B3301F" />
+                                <Span Text="This does not represent the final product." TextColor="{StaticResource DarkWood}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                </Border>
             </Grid>
         </views:ScaleToFitLayout>
     </Grid>
