@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--  A waving flag on a pole, coloured by its level. The binding context is the Flag to show.  -->
+<ContentView
+    x:Class="WildPoker.Views.FlagView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:converters="clr-namespace:WildPoker.Converters"
+    xmlns:models="clr-namespace:WildPoker.Models"
+    x:DataType="models:Flag"
+    BackgroundColor="Transparent"
+    HeightRequest="102"
+    WidthRequest="118">
+    <ContentView.Resources>
+        <converters:FlagLevelToColorConverter x:Key="FlagLevelToColorConverter" />
+    </ContentView.Resources>
+
+    <AbsoluteLayout>
+        <!--  Pole  -->
+        <BoxView
+            AbsoluteLayout.LayoutBounds="4, 8, 5, 94"
+            CornerRadius="2"
+            Color="#9A6B45" />
+        <Ellipse AbsoluteLayout.LayoutBounds="1, 0, 11, 11" Fill="#F2C230" />
+
+        <!--  Cloth, and its folds on top  -->
+        <Path
+            AbsoluteLayout.LayoutBounds="9, 8, 108, 74"
+            Data="M0,6 C18,-2 36,-2 54,6 S90,14 108,6 V66 C90,74 72,74 54,66 S18,58 0,66 Z"
+            Fill="{Binding ., Converter={StaticResource FlagLevelToColorConverter}}" />
+        <Path AbsoluteLayout.LayoutBounds="9, 8, 108, 74" Data="M0,6 C18,-2 36,-2 54,6 S90,14 108,6 V66 C90,74 72,74 54,66 S18,58 0,66 Z">
+            <Path.Fill>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Offset="0" Color="#40000000" />
+                    <GradientStop Offset="0.25" Color="#30FFFFFF" />
+                    <GradientStop Offset="0.55" Color="#38000000" />
+                    <GradientStop Offset="0.8" Color="#28FFFFFF" />
+                    <GradientStop Offset="1" Color="#30000000" />
+                </LinearGradientBrush>
+            </Path.Fill>
+        </Path>
+
+        <Grid
+            x:Name="TextPanel"
+            Padding="4,0"
+            AbsoluteLayout.LayoutBounds="9, 8, 108, 72">
+            <VerticalStackLayout VerticalOptions="Center">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="11"
+                    HorizontalTextAlignment="Center"
+                    LineBreakMode="WordWrap"
+                    Text="{Binding Name}"
+                    TextColor="White" />
+                <Label
+                    FontSize="11"
+                    HorizontalTextAlignment="Center"
+                    Text="{Binding Level, StringFormat='Level {0}'}"
+                    TextColor="White" />
+            </VerticalStackLayout>
+        </Grid>
+    </AbsoluteLayout>
+</ContentView>

@@ -3,7 +3,6 @@
     x:Class="WildPoker.Views.ShopPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:converters="clr-namespace:WildPoker.Converters"
     xmlns:models="clr-namespace:WildPoker.Models"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
@@ -12,7 +11,6 @@
     x:DataType="viewModels:ShopPageViewModel">
     <ContentPage.Resources>
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
-        <converters:FlagLevelToColorConverter x:Key="FlagLevelToColorConverter" />
     </ContentPage.Resources>
 
     <views:ScaleToFitLayout MinContentHeight="680" MinContentWidth="900">
@@ -53,18 +51,7 @@
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}" CommandParameter="{Binding}" />
                                 </VerticalStackLayout.GestureRecognizers>
                                 <HorizontalStackLayout>
-                                    <ImageButton
-                                        Background="Transparent"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}"
-                                        CommandParameter="{Binding}">
-                                        <ImageButton.Source>
-                                            <FontImageSource
-                                                FontFamily="MaterialIconsOutlined"
-                                                Glyph="&#xe153;"
-                                                Size="100"
-                                                Color="{Binding ., Converter={StaticResource FlagLevelToColorConverter}}" />
-                                        </ImageButton.Source>
-                                    </ImageButton>
+                                    <views:FlagView />
                                     <ImageButton
                                         Background="Transparent"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=RemovePlayerFlagCommand}"
@@ -77,17 +64,6 @@
                                         </ImageButton.Source>
                                     </ImageButton>
                                 </HorizontalStackLayout>
-                                <VerticalStackLayout>
-                                    <Label FontAttributes="Bold" Text="{Binding Name}" />
-                                    <Label FontAttributes="Bold">
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span Text="Level: " />
-                                                <Span Text="{Binding Level}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
                             </VerticalStackLayout>
                         </DataTemplate>
                     </CollectionView.ItemTemplate>
@@ -112,37 +88,14 @@
                         <VerticalStackLayout
                             Margin="8"
                             Padding="5"
-                            HeightRequest="160"
+                            HeightRequest="120"
                             IsClippedToBounds="False"
-                            WidthRequest="200"
+                            WidthRequest="140"
                             ZIndex="1">
                             <VerticalStackLayout.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
                             </VerticalStackLayout.GestureRecognizers>
-                            <ImageButton
-                                Background="Transparent"
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}"
-                                CommandParameter="{Binding}">
-                                <ImageButton.Source>
-                                    <FontImageSource
-                                        FontFamily="MaterialIconsOutlined"
-                                        Glyph="&#xe153;"
-                                        Size="100"
-                                        Color="Violet" />
-                                </ImageButton.Source>
-                            </ImageButton>
-                            <Label
-                                FontAttributes="Bold"
-                                HorizontalOptions="Center"
-                                Text="{Binding Name}" />
-                            <Label HorizontalOptions="Center">
-                                <Label.FormattedText>
-                                    <FormattedString>
-                                        <Span Text="Level: " />
-                                        <Span Text="{Binding Level}" />
-                                    </FormattedString>
-                                </Label.FormattedText>
-                            </Label>
+                            <views:FlagView HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
@@ -175,7 +128,15 @@
                         </Label>
                     </VerticalStackLayout>
 
-                    <Image Source="flagplaceholder.png" WidthRequest="50" />
+                    <AbsoluteLayout HeightRequest="48" WidthRequest="54">
+                        <views:FlagView
+                            AbsoluteLayout.LayoutBounds="0, 0, 118, 102"
+                            AnchorX="0"
+                            AnchorY="0"
+                            BindingContext="{Binding SelectedFlag}"
+                            IsTextVisible="False"
+                            Scale="0.45" />
+                    </AbsoluteLayout>
                 </HorizontalStackLayout>
 
 

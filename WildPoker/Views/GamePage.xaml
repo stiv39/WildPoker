@@ -96,29 +96,16 @@
                 Grid.Column="0"
                 ItemsSource="{Binding Player.Flags}">
                 <CollectionView.ItemsLayout>
-                    <LinearItemsLayout ItemSpacing="10" Orientation="Horizontal" />
+                    <LinearItemsLayout ItemSpacing="4" Orientation="Horizontal" />
                 </CollectionView.ItemsLayout>
 
                 <CollectionView.ItemTemplate>
                     <DataTemplate x:DataType="models:Flag">
-                        <Frame Margin="10" BackgroundColor="Transparent">
-                            <Frame.GestureRecognizers>
+                        <views:FlagView VerticalOptions="Center">
+                            <views:FlagView.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:GamePageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
-                            </Frame.GestureRecognizers>
-                            <Border Padding="10">
-                                <VerticalStackLayout HorizontalOptions="Center">
-                                    <Label Text="{Binding Name}" />
-                                    <Label>
-                                        <Label.FormattedText>
-                                            <FormattedString>
-                                                <Span>Level:</Span>
-                                                <Span Text="{Binding Level}" />
-                                            </FormattedString>
-                                        </Label.FormattedText>
-                                    </Label>
-                                </VerticalStackLayout>
-                            </Border>
-                        </Frame>
+                            </views:FlagView.GestureRecognizers>
+                        </views:FlagView>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
