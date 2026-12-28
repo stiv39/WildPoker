@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Diagnostics;
 using WildPoker.Constants;
 using WildPoker.Models;
 using WildPoker.Services;
@@ -10,6 +11,10 @@ namespace WildPoker.ViewModels;
 
 public partial class GamePageViewModel : ObservableObject
 {
+    private const int CountdownStepMs = 40;
+    private const int MaxCountdownMs = 1500;
+    private const int CountdownFrameMs = 10;
+
     private readonly IHandCalculationService _handCalculationService;
 
     public GamePageViewModel(IHandCalculationService handCalculationService)
@@ -39,6 +44,10 @@ public partial class GamePageViewModel : ObservableObject
     [ObservableProperty]
     private int _enemyHealth;
 
+    // What the player sees. Counts down to EnemyHealth after a hit.
+    [ObservableProperty]
+    private int _displayedEnemyHealth;
+
     [ObservableProperty]
     private int _currentRound;
 
@@ -62,6 +71,18 @@ public partial class GamePageViewModel : ObservableObject
 
     private BonusResult _bonusResult = new BonusResult();
 
+    // Set by the game page. Shows the cards adding up the given damage and striking the castle.
+    public Func<IReadOnlyList<Card>, int, Task>? AnimateAttack { get; set; }
+
+    // Set by the game page. Shows changed cards leaving the hand.
+    public Func<IReadOnlyList<Card>, Task>? AnimateCardsLeaving { get; set; }
+
+    // Set by the game page. Shows the castle being hit.
+    public Func<Task>? AnimateCastleHit { get; set; }
+
+    // Blocks input while an animation is running.
+    private bool _isAnimating;
+
     public void InitializeGame(string name)
     {
         Player = new Player(name);
@@ -84,10 +105,8 @@ public partial class GamePageViewModel : ObservableObject
                 break;
             }
 
-            Player.Hand.Add(card);
+            Player.AddCard(card);
         }
-
-        Player.SortCards();
 
         OnPropertyChanged(nameof(CanChangeCards));
         ChangeCardsCommand.NotifyCanExecuteChanged();
@@ -96,12 +115,27 @@ public partial class GamePageViewModel : ObservableObject
     [RelayCommand]
     private async Task PlayCards()
     {
-        if (Player.SelectedCards.Count == 0)
+        if (_isAnimating || Player.SelectedCards.Count == 0)
         {
             return;
         }
 
-        CalculateHandAndAttack();
+        int damage = CalculateDamage();
+        SelectedCard = null;
+
+        if (!await RunAnimation(() => AnimateAttack?.Invoke(Player.SelectedCards, damage) ?? Task.CompletedTask))
+        {
+            return;
+        }
+
+        EnemyHealth = Math.Max(0, EnemyHealth - damage);
+        ClearSelectionInfo();
+        RemoveSelectedCardsFromHand();
+
+        if (!await RunAnimation(ShowHit))
+        {
+            return;
+        }
 
         if (EnemyHealth <= 0)
         {
@@ -114,8 +148,6 @@ public partial class GamePageViewModel : ObservableObject
             PlayerLost = true;
             return;
         }
-
-        RemoveSelectedCardsFromHand();
 
         FillHand();
 
@@ -131,9 +163,9 @@ public partial class GamePageViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanChangeCards))]
-    private void ChangeCards()
+    private async Task ChangeCards()
     {
-        if (Player.SelectedCards.Count == 0 || !CanChangeCards)
+        if (_isAnimating || Player.SelectedCards.Count == 0 || !CanChangeCards)
         {
             return;
         }
@@ -144,12 +176,69 @@ public partial class GamePageViewModel : ObservableObject
             card.IsSelected = false;
         }
 
+        if (!await RunAnimation(() => AnimateCardsLeaving?.Invoke(Player.SelectedCards) ?? Task.CompletedTask))
+        {
+            return;
+        }
+
         Card_change_count++;
         UpdateChangeCardsButtonText();
         RemoveSelectedCardsFromHand();
         ClearSelectionInfo();
 
         FillHand();
+    }
+
+    // Returns false when a new battle started in the meantime, so the action must not continue.
+    private async Task<bool> RunAnimation(Func<Task> animation)
+    {
+        var deck = Deck;
+        _isAnimating = true;
+
+        try
+        {
+            await animation();
+        }
+        finally
+        {
+            _isAnimating = false;
+        }
+
+        return Deck == deck;
+    }
+
+    private async Task ShowHit()
+    {
+        if (AnimateCastleHit == null)
+        {
+            DisplayedEnemyHealth = EnemyHealth;
+            return;
+        }
+
+        await Task.WhenAll(AnimateCastleHit(), CountDownHealth());
+    }
+
+    // Counts down one by one. Big hits count faster, so the player never waits longer than the maximum.
+    private async Task CountDownHealth()
+    {
+        var deck = Deck;
+        int start = DisplayedEnemyHealth;
+        int damage = start - EnemyHealth;
+        double duration = Math.Min(damage * CountdownStepMs, MaxCountdownMs);
+        var stopwatch = Stopwatch.StartNew();
+
+        while (DisplayedEnemyHealth > EnemyHealth)
+        {
+            await Task.Delay(CountdownFrameMs);
+
+            if (Deck != deck)
+            {
+                return;
+            }
+
+            double progress = Math.Min(stopwatch.ElapsedMilliseconds / duration, 1);
+            DisplayedEnemyHealth = start - (int)(damage * progress);
+        }
     }
 
     // Clears the hand name and the card preview once the selected cards are gone.
@@ -175,21 +264,28 @@ public partial class GamePageViewModel : ObservableObject
     [RelayCommand]
     private void ToggleCardSelection(Card card)
     {
-        SelectedCard = SelectedCard == card ? null : card;
-
-        if (card.IsSelected)
+        if (_isAnimating)
         {
-            card.IsSelected = !card.IsSelected;
-            HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).HandRank.ToString();
             return;
         }
 
-        if (Player.SelectedCards.Count >= AppConstants.max_change_cards_at_once)
+        if (!card.IsSelected && Player.SelectedCards.Count >= AppConstants.max_change_cards_at_once)
         {
             return;
         }
 
         card.IsSelected = !card.IsSelected;
+
+        // Preview the card just selected. After deselecting, only a card that is still selected may stay in the preview.
+        if (card.IsSelected)
+        {
+            SelectedCard = card;
+        }
+        else if (SelectedCard is not { IsSelected: true })
+        {
+            SelectedCard = Player.SelectedCards.LastOrDefault();
+        }
+
         HighestCardRank = _handCalculationService.GetHandRank(Player.SelectedCards).HandRank.ToString();
     }
 
@@ -224,12 +320,8 @@ public partial class GamePageViewModel : ObservableObject
     }
 
 
-    private void CalculateHandAndAttack()
-    {
-        var enemyHpCalculated = EnemyHealth - _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round, Card_change_count, Max_card_change);
-        EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
-        ClearSelectionInfo();
-    }
+    private int CalculateDamage() =>
+        _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round, Card_change_count, Max_card_change);
 
     private void InitNewGame(bool reset)
     {
@@ -252,6 +344,7 @@ public partial class GamePageViewModel : ObservableObject
 
         // 50, 150, 250, ...
         EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;
+        DisplayedEnemyHealth = EnemyHealth;
         EnemyName = $"Castle {_enemyCount}";
         ClearSelectionInfo();
 

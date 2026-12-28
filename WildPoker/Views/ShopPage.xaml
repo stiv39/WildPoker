@@ -7,6 +7,7 @@
     xmlns:models="clr-namespace:WildPoker.Models"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+    xmlns:views="clr-namespace:WildPoker.Views"
     Title="ShopPage"
     x:DataType="viewModels:ShopPageViewModel">
     <ContentPage.Resources>
@@ -14,26 +15,92 @@
         <converters:FlagLevelToColorConverter x:Key="FlagLevelToColorConverter" />
     </ContentPage.Resources>
 
-    <Grid
-        Margin="10"
-        ColumnDefinitions="2*, *"
-        RowDefinitions="*, *, *, *">
+    <views:ScaleToFitLayout MinContentHeight="680" MinContentWidth="900">
+        <Grid
+            Padding="10"
+            ColumnDefinitions="2*, *"
+            RowDefinitions="*, *, *, *">
 
-        <!--  TITLE  -->
-        <Label
-            Grid.Row="0"
-            FontAttributes="Bold"
-            FontSize="24"
-            HorizontalOptions="Center"
-            Text="Shop"
-            TextColor="White" />
-
-        <!--  PLAYER CURRENT FLAGS  -->
-        <VerticalStackLayout Grid.Row="1" Grid.Column="0">
-            <Label Text="Your current flags: " />
-            <CollectionView
+            <!--  TITLE  -->
+            <Label
+                Grid.Row="0"
+                FontAttributes="Bold"
+                FontSize="24"
                 HorizontalOptions="Center"
-                ItemsSource="{Binding PlayerFlags}"
+                Text="Shop"
+                TextColor="White" />
+
+            <!--  PLAYER CURRENT FLAGS  -->
+            <VerticalStackLayout Grid.Row="1" Grid.Column="0">
+                <Label Text="Your current flags: " />
+                <CollectionView
+                    HorizontalOptions="Center"
+                    ItemsSource="{Binding PlayerFlags}"
+                    SelectionMode="None"
+                    VerticalOptions="Start">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
+                    </CollectionView.ItemsLayout>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Flag">
+                            <VerticalStackLayout
+                                Margin="8"
+                                Padding="5"
+                                IsClippedToBounds="False"
+                                ZIndex="1">
+                                <VerticalStackLayout.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}" CommandParameter="{Binding}" />
+                                </VerticalStackLayout.GestureRecognizers>
+                                <HorizontalStackLayout>
+                                    <ImageButton
+                                        Background="Transparent"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}"
+                                        CommandParameter="{Binding}">
+                                        <ImageButton.Source>
+                                            <FontImageSource
+                                                FontFamily="MaterialIconsOutlined"
+                                                Glyph="&#xe153;"
+                                                Size="100"
+                                                Color="{Binding ., Converter={StaticResource FlagLevelToColorConverter}}" />
+                                        </ImageButton.Source>
+                                    </ImageButton>
+                                    <ImageButton
+                                        Background="Transparent"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=RemovePlayerFlagCommand}"
+                                        CommandParameter="{Binding .}">
+                                        <ImageButton.Source>
+                                            <FontImageSource
+                                                FontFamily="MaterialIconsOutlined"
+                                                Glyph="&#xe872;"
+                                                Size="30" />
+                                        </ImageButton.Source>
+                                    </ImageButton>
+                                </HorizontalStackLayout>
+                                <VerticalStackLayout>
+                                    <Label FontAttributes="Bold" Text="{Binding Name}" />
+                                    <Label FontAttributes="Bold">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="Level: " />
+                                                <Span Text="{Binding Level}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+
+            <!--  SHOP OFFER FLAGS  -->
+            <CollectionView
+                Grid.Row="2"
+                Grid.Column="0"
+                HorizontalOptions="Center"
+                ItemsSource="{Binding Flags}"
                 SelectionMode="None"
                 VerticalOptions="Start">
                 <CollectionView.ItemsLayout>
@@ -45,163 +112,99 @@
                         <VerticalStackLayout
                             Margin="8"
                             Padding="5"
+                            HeightRequest="160"
                             IsClippedToBounds="False"
+                            WidthRequest="200"
                             ZIndex="1">
                             <VerticalStackLayout.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}" CommandParameter="{Binding}" />
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
                             </VerticalStackLayout.GestureRecognizers>
-                            <HorizontalStackLayout>
-                                <ImageButton
-                                    Background="Transparent"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}"
-                                    CommandParameter="{Binding}">
-                                    <ImageButton.Source>
-                                        <FontImageSource
-                                            FontFamily="MaterialIconsOutlined"
-                                            Glyph="&#xe153;"
-                                            Size="100"
-                                            Color="{Binding ., Converter={StaticResource FlagLevelToColorConverter}}" />
-                                    </ImageButton.Source>
-                                </ImageButton>
-                                <ImageButton
-                                    Background="Transparent"
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=RemovePlayerFlagCommand}"
-                                    CommandParameter="{Binding .}">
-                                    <ImageButton.Source>
-                                        <FontImageSource
-                                            FontFamily="MaterialIconsOutlined"
-                                            Glyph="&#xe872;"
-                                            Size="30" />
-                                    </ImageButton.Source>
-                                </ImageButton>
-                            </HorizontalStackLayout>
-                            <VerticalStackLayout>
-                                <Label FontAttributes="Bold" Text="{Binding Name}" />
-                                <Label FontAttributes="Bold">
-                                    <Label.FormattedText>
-                                        <FormattedString>
-                                            <Span Text="Level: " />
-                                            <Span Text="{Binding Level}" />
-                                        </FormattedString>
-                                    </Label.FormattedText>
-                                </Label>
-                            </VerticalStackLayout>
+                            <ImageButton
+                                Background="Transparent"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}"
+                                CommandParameter="{Binding}">
+                                <ImageButton.Source>
+                                    <FontImageSource
+                                        FontFamily="MaterialIconsOutlined"
+                                        Glyph="&#xe153;"
+                                        Size="100"
+                                        Color="Violet" />
+                                </ImageButton.Source>
+                            </ImageButton>
+                            <Label
+                                FontAttributes="Bold"
+                                HorizontalOptions="Center"
+                                Text="{Binding Name}" />
+                            <Label HorizontalOptions="Center">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="Level: " />
+                                        <Span Text="{Binding Level}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
                         </VerticalStackLayout>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
             </CollectionView>
-        </VerticalStackLayout>
 
-
-        <!--  SHOP OFFER FLAGS  -->
-        <CollectionView
-            Grid.Row="2"
-            Grid.Column="0"
-            HorizontalOptions="Center"
-            ItemsSource="{Binding Flags}"
-            SelectionMode="None"
-            VerticalOptions="Start">
-            <CollectionView.ItemsLayout>
-                <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
-            </CollectionView.ItemsLayout>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:Flag">
-                    <VerticalStackLayout
-                        Margin="8"
-                        Padding="5"
-                        HeightRequest="160"
-                        IsClippedToBounds="False"
-                        WidthRequest="200"
-                        ZIndex="1">
-                        <VerticalStackLayout.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
-                        </VerticalStackLayout.GestureRecognizers>
-                        <ImageButton
-                            Background="Transparent"
-                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}"
-                            CommandParameter="{Binding}">
-                            <ImageButton.Source>
-                                <FontImageSource
-                                    FontFamily="MaterialIconsOutlined"
-                                    Glyph="&#xe153;"
-                                    Size="100"
-                                    Color="Violet" />
-                            </ImageButton.Source>
-                        </ImageButton>
-                        <Label
-                            FontAttributes="Bold"
-                            HorizontalOptions="Center"
-                            Text="{Binding Name}" />
-                        <Label HorizontalOptions="Center">
+            <!--  SHOP OFFER FLAG INFO  -->
+            <VerticalStackLayout
+                Grid.Row="2"
+                Grid.Column="1"
+                IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNotNullConverter}}">
+                <HorizontalStackLayout Spacing="50">
+                    <VerticalStackLayout>
+                        <Label Text="{Binding SelectedFlag.Name}" />
+                        <Label>
                             <Label.FormattedText>
                                 <FormattedString>
                                     <Span Text="Level: " />
-                                    <Span Text="{Binding Level}" />
+                                    <Span Text="{Binding SelectedFlag.Level}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label>
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding SelectedFlag.BonusText}" />
+                                    <Span Text=" by " />
+                                    <Span Text="{Binding SelectedFlag.CalculatedBonus}" />
                                 </FormattedString>
                             </Label.FormattedText>
                         </Label>
                     </VerticalStackLayout>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
 
-        <!--  SHOP OFFER FLAG INFO  -->
-        <VerticalStackLayout
-            Grid.Row="2"
-            Grid.Column="1"
-            IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNotNullConverter}}">
-            <HorizontalStackLayout Spacing="50">
-                <VerticalStackLayout>
-                    <Label Text="{Binding SelectedFlag.Name}" />
-                    <Label>
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span Text="Level: " />
-                                <Span Text="{Binding SelectedFlag.Level}" />
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
-                    <Label>
-                        <Label.FormattedText>
-                            <FormattedString>
-                                <Span Text="{Binding SelectedFlag.BonusText}" />
-                                <Span Text=" by " />
-                                <Span Text="{Binding SelectedFlag.CalculatedBonus}" />
-                            </FormattedString>
-                        </Label.FormattedText>
-                    </Label>
-                </VerticalStackLayout>
+                    <Image Source="flagplaceholder.png" WidthRequest="50" />
+                </HorizontalStackLayout>
 
-                <Image Source="flagplaceholder.png" WidthRequest="50" />
-            </HorizontalStackLayout>
+
+                <Button
+                    Margin="50"
+                    BackgroundColor="Green"
+                    Command="{Binding AddBonusCommand}"
+                    HeightRequest="50"
+                    HorizontalOptions="Start"
+                    IsVisible="{Binding CanAddSelectedFlag}"
+                    Text="Add bonus"
+                    WidthRequest="200" />
+
+                <Label
+                    Margin="0,20"
+                    FontAttributes="Bold"
+                    IsVisible="{Binding IsFlagSlotNeeded}"
+                    Text="{Binding FlagSlotsFullText}"
+                    TextColor="Red" />
+            </VerticalStackLayout>
 
 
             <Button
-                Margin="50"
-                BackgroundColor="Green"
-                Command="{Binding AddBonusCommand}"
+                Grid.Row="3"
+                Command="{Binding GoToNextGameCommand}"
                 HeightRequest="50"
-                HorizontalOptions="Start"
-                IsVisible="{Binding CanAddSelectedFlag}"
-                Text="Add bonus"
-                WidthRequest="200" />
+                Text="Continue to next opponent"
+                WidthRequest="250" />
 
-            <Label
-                Margin="0,20"
-                FontAttributes="Bold"
-                IsVisible="{Binding IsFlagSlotNeeded}"
-                Text="{Binding FlagSlotsFullText}"
-                TextColor="Red" />
-        </VerticalStackLayout>
-
-
-        <Button
-            Grid.Row="3"
-            Command="{Binding GoToNextGameCommand}"
-            HeightRequest="50"
-            Text="Continue to next opponent"
-            WidthRequest="250" />
-
-    </Grid>
+        </Grid>
+    </views:ScaleToFitLayout>
 </ContentPage>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260">
+  <!-- flags -->
+  <rect x="57" y="34" width="5" height="44" fill="#6B4F3A"/>
+  <path d="M62 36 l34 10 l-34 11 z" fill="#E2403A"/>
+  <rect x="157" y="4" width="5" height="44" fill="#6B4F3A"/>
+  <path d="M162 6 l34 10 l-34 11 z" fill="#E2403A"/>
+  <rect x="257" y="34" width="5" height="44" fill="#6B4F3A"/>
+  <path d="M262 36 l34 10 l-34 11 z" fill="#E2403A"/>
+  <!-- wall between the towers -->
+  <path d="M80 150 h20 v-16 h20 v16 h20 v-16 h40 v16 h20 v-16 h20 v16 h20 v100 h-160 z" fill="#8A94A3"/>
+  <!-- middle tower -->
+  <path d="M118 62 v-18 h18 v12 h15 v-12 h18 v12 h15 v-12 h18 v18 l-8 14 v174 h-68 v-174 z" fill="#A3ADBB"/>
+  <!-- side towers -->
+  <path d="M20 92 v-18 h18 v12 h13 v-12 h18 v12 h13 v-12 h18 v18 l-8 14 v144 h-64 v-144 z" fill="#B7C0CC"/>
+  <path d="M220 92 v-18 h18 v12 h13 v-12 h18 v12 h13 v-12 h18 v18 l-8 14 v144 h-64 v-144 z" fill="#B7C0CC"/>
+  <!-- shadows under the battlements -->
+  <path d="M20 92 h80 l-8 14 h-64 z M220 92 h80 l-8 14 h-64 z M118 62 h84 l-8 14 h-68 z" fill="#7B8594"/>
+  <!-- windows -->
+  <path d="M53 152 v-18 a7 7 0 0 1 14 0 v18 z" fill="#3A4250"/>
+  <path d="M253 152 v-18 a7 7 0 0 1 14 0 v18 z" fill="#3A4250"/>
+  <path d="M153 122 v-18 a7 7 0 0 1 14 0 v18 z" fill="#3A4250"/>
+  <path d="M153 166 v-18 a7 7 0 0 1 14 0 v18 z" fill="#3A4250"/>
+  <!-- stones -->
+  <path d="M36 170 h16 v7 h-16 z M66 186 h16 v7 h-16 z M40 212 h16 v7 h-16 z M236 178 h16 v7 h-16 z M268 164 h16 v7 h-16 z M262 208 h16 v7 h-16 z M104 172 h14 v7 h-14 z M202 180 h14 v7 h-14 z" fill="#98A2B0"/>
+  <!-- gate -->
+  <path d="M132 250 v-42 a28 28 0 0 1 56 0 v42 z" fill="#5A4030"/>
+  <path d="M138 250 v-41 a22 22 0 0 1 44 0 v41 z" fill="#7D5A41"/>
+  <path d="M150 190 h4 v60 h-4 z M166 190 h4 v60 h-4 z M138 212 h44 v4 h-44 z M138 232 h44 v4 h-44 z" fill="#5A4030"/>
+  <!-- ground -->
+  <rect x="6" y="248" width="308" height="10" rx="5" fill="#5E8C4A"/>
+</svg>

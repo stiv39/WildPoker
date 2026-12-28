@@ -20,16 +20,17 @@ public partial class Player : ObservableObject
         Name = name;
     }
 
-    public void SortCards()
+    // Inserts the card in rank order, so cards already in the hand stay where they are on screen.
+    public void AddCard(Card card)
     {
-        var sortedHand = Hand.OrderBy(c => c.Rank).ToList();
+        int index = 0;
 
-        Hand.Clear();
-
-        foreach (var card in sortedHand)
+        while (index < Hand.Count && Hand[index].Rank <= card.Rank)
         {
-            Hand.Add(card);
+            index++;
         }
+
+        Hand.Insert(index, card);
     }
 
     public void AddFlag(Flag flag)
