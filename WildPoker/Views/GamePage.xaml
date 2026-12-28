@@ -237,11 +237,16 @@
                 WidthRequest="80">
                 <Button.Triggers>
                     <DataTrigger
-                        Binding="{Binding Card_change_count}"
+                        Binding="{Binding CanChangeCards}"
                         TargetType="Button"
-                        Value="{Binding Max_card_change}">
-                        <Setter Property="IsEnabled" Value="False" />
+                        Value="False">
                         <Setter Property="BackgroundColor" Value="Grey" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding CanChangeCards}"
+                        TargetType="Button"
+                        Value="True">
+                        <Setter Property="BackgroundColor" Value="DarkRed" />
                     </DataTrigger>
                 </Button.Triggers>
             </Button>

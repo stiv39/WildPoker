@@ -20,8 +20,18 @@ public class Deck
         cards = cards.OrderBy(c => rng.Next()).ToList();
     }
 
-    public Card Draw()
+    public int CardsLeft => cards.Count;
+
+    public bool IsEmpty => cards.Count == 0;
+
+    // Returns null when the deck is empty. Used cards never come back during a battle.
+    public Card? Draw()
     {
+        if (IsEmpty)
+        {
+            return null;
+        }
+
         var card = cards[0];
         cards.RemoveAt(0);
         return card;

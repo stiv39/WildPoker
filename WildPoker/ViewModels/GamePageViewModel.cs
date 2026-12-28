@@ -20,6 +20,8 @@ public partial class GamePageViewModel : ObservableObject
     public int Max_round => AppConstants.max_round + _bonusResult.PlayIncrease;
     public int Max_card_change => AppConstants.max_change_cards_count + _bonusResult.ChangeIncrease;
 
+    public bool CanChangeCards => Card_change_count < Max_card_change && Deck is { IsEmpty: false };
+
     [ObservableProperty]
     private int _card_change_count;
 
@@ -75,10 +77,20 @@ public partial class GamePageViewModel : ObservableObject
 
         for (int i = Player.Hand.Count; i < maxNumberOfCardsInHand; i++)
         {
-            Player.Hand.Add(Deck.Draw());
+            var card = Deck.Draw();
+
+            if (card == null)
+            {
+                break;
+            }
+
+            Player.Hand.Add(card);
         }
 
         Player.SortCards();
+
+        OnPropertyChanged(nameof(CanChangeCards));
+        ChangeCardsCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
@@ -107,16 +119,29 @@ public partial class GamePageViewModel : ObservableObject
 
         FillHand();
 
+        // The deck is empty and every card has been played, so there is nothing left to attack with.
+        if (Player.Hand.Count == 0)
+        {
+            PlayerLost = true;
+            return;
+        }
+
         CurrentRound++;
         UpdatePlayButtonText();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanChangeCards))]
     private void ChangeCards()
     {
-        if (Player.SelectedCards.Count == 0 || Card_change_count >= Max_card_change)
+        if (Player.SelectedCards.Count == 0 || !CanChangeCards)
         {
             return;
+        }
+
+        // Only swap as many cards as the deck can replace; the highest selected cards stay in the hand.
+        foreach (var card in Player.SelectedCards.Skip(Deck.CardsLeft))
+        {
+            card.IsSelected = false;
         }
 
         Card_change_count++;
