@@ -21,17 +21,20 @@ public partial class ShopPageViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
     [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
+    [NotifyPropertyChangedFor(nameof(IsMaxLevelFlagOffered))]
     private Flag? _selectedFlag = null;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
     [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
+    [NotifyPropertyChangedFor(nameof(IsMaxLevelFlagOffered))]
     [NotifyPropertyChangedFor(nameof(FlagSlotsText))]
     private ObservableCollection<Flag> _playerFlags = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
     [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
+    [NotifyPropertyChangedFor(nameof(IsMaxLevelFlagOffered))]
     private bool _isExistingFlagSelected = false;
 
     [ObservableProperty]
@@ -42,7 +45,10 @@ public partial class ShopPageViewModel : ObservableObject
     public bool CanAddSelectedFlag => IsOfferedFlagSelected && _gamePageViewModel.CanAddFlag(SelectedFlag!);
 
     // A new flag is selected, but the player has to delete one first.
-    public bool IsFlagSlotNeeded => IsOfferedFlagSelected && !_gamePageViewModel.CanAddFlag(SelectedFlag!);
+    public bool IsFlagSlotNeeded => IsOfferedFlagSelected && !SelectedFlag!.IsMaxLevelOwned && !_gamePageViewModel.CanAddFlag(SelectedFlag!);
+
+    // The player already has the selected flag at the highest level.
+    public bool IsMaxLevelFlagOffered => IsOfferedFlagSelected && SelectedFlag!.IsMaxLevelOwned;
 
     // Shown when the player wants to leave the shop without a bonus.
     public string ContinueWarningText => IsOfferedFlagSelected
@@ -88,7 +94,7 @@ public partial class ShopPageViewModel : ObservableObject
             return new Flag(flag.Name, flag.BonusText, flag.Bonus, flag.BonusValue);
         }
 
-        var upgraded = new Flag(owned);
+        var upgraded = new Flag(owned) { IsMaxLevelOwned = owned.IsMaxLevel };
         upgraded.LevelUp();
         return upgraded;
     }

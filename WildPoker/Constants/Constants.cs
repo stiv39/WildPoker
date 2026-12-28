@@ -3,6 +3,7 @@
 public static class AppConstants
 {
     public const int max_number_of_flags = 6;
+    public const int max_flag_level = 5;
     public const int points_per_unused_turn = 5;
     public const int points_per_unused_card_change = 5;
     public const int top_scores_count = 10;

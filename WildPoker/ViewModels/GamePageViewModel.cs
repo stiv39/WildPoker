@@ -513,8 +513,10 @@ public partial class GamePageViewModel : ObservableObject
     private void UpdateChangeCardsButtonText() => ChangeCardsButtonText = $"Change\n   {Card_change_count}/{Max_card_change}";
 
     // A flag the player already owns is upgraded in place, so it never needs a free slot.
-    public bool CanAddFlag(Flag flag) =>
-        Player.Flags.Count < AppConstants.max_number_of_flags || Player.Flags.Any(x => x.Name == flag.Name);
+    // A flag that the player already has is upgraded and needs no free slot, but only up to the highest level.
+    public bool CanAddFlag(Flag flag) => Player.Flags.FirstOrDefault(x => x.Name == flag.Name) is { } owned
+        ? !owned.IsMaxLevel
+        : Player.Flags.Count < AppConstants.max_number_of_flags;
 
     public void AddBonus(Flag flag)
     {

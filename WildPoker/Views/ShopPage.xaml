@@ -148,7 +148,16 @@
                                             AnchorY="0"
                                             HorizontalOptions="Start"
                                             Scale="1.4"
-                                            VerticalOptions="Start" />
+                                            VerticalOptions="Start">
+                                            <views:FlagView.Triggers>
+                                                <DataTrigger
+                                                    Binding="{Binding IsMaxLevelOwned}"
+                                                    TargetType="views:FlagView"
+                                                    Value="True">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                </DataTrigger>
+                                            </views:FlagView.Triggers>
+                                        </views:FlagView>
                                     </Grid>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
@@ -193,7 +202,7 @@
                                     FontSize="18"
                                     Style="{StaticResource ParchmentText}"
                                     Text="{Binding SelectedFlag.Name}" />
-                                <Label Style="{StaticResource ParchmentText}" Text="{Binding SelectedFlag.Level, StringFormat='Level {0}'}" />
+                                <Label Style="{StaticResource ParchmentText}" Text="{Binding SelectedFlag.LevelText}" />
                                 <Label Style="{StaticResource ParchmentText}">
                                     <Label.FormattedText>
                                         <FormattedString>
@@ -213,6 +222,14 @@
                                 IsVisible="{Binding CanAddSelectedFlag}"
                                 Style="{StaticResource ActionButton}"
                                 Text="Add bonus" />
+                            <Button
+                                Grid.Row="1"
+                                BackgroundColor="Grey"
+                                HeightRequest="50"
+                                IsEnabled="False"
+                                IsVisible="{Binding IsMaxLevelFlagOffered}"
+                                Style="{StaticResource ActionButton}"
+                                Text="Max level reached" />
                             <Label
                                 Grid.Row="1"
                                 FontAttributes="Bold"

@@ -54,7 +54,7 @@
                 <Label
                     FontSize="11"
                     HorizontalTextAlignment="Center"
-                    Text="{Binding Level, StringFormat='Level {0}'}"
+                    Text="{Binding LevelText}"
                     TextColor="White" />
             </VerticalStackLayout>
         </Grid>

@@ -191,7 +191,7 @@
 
                         <Label Style="{StaticResource RulesText}" Text="Vlajky môžeš získať z obchodu s vlajkami po každej vyhranej bitke. Stačí si vybrať jednu z troch možností." />
 
-                        <Label Style="{StaticResource RulesText}" Text="Ak získaš z obchodu s vlajkami vlajku, ktorú už vlastníš, táto bude vylepšená na vyšší stupeň, čím sa zvýši jej účinok. V obchode sa takáto vlajka zobrazí už s vyšším stupňom." />
+                        <Label Style="{StaticResource RulesText}" Text="Ak získaš z obchodu s vlajkami vlajku, ktorú už vlastníš, táto bude vylepšená na vyšší stupeň, čím sa zvýši jej účinok. V obchode sa takáto vlajka zobrazí už s vyšším stupňom. Najvyšší stupeň vlajky je 5. Takú vlajku už nemožno vylepšiť." />
 
                         <Label Style="{StaticResource RulesText}" Text="Súčasne môže byť aktívnych až šesť rôznych vlajok. Ak je všetkých 6 miest na vlajky využitých, musíš v obchode zmazať jednu vlajku, ak chceš pridať novú." />
 

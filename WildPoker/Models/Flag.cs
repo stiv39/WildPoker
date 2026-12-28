@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using WildPoker.Constants;
 using WildPoker.Models.Enums;
 
 namespace WildPoker.Models;
@@ -23,6 +24,13 @@ public partial class Flag : ObservableObject
     private int _level { get; set; } = 1;
     public int Level { get => _level; }
 
+    public bool IsMaxLevel => Level >= AppConstants.max_flag_level;
+
+    // Offered in the shop, but the player already has it at the highest level.
+    public bool IsMaxLevelOwned { get; init; }
+
+    public string LevelText => IsMaxLevel ? $"Level {Level} (max)" : $"Level {Level}";
+
     public Flag(string name, string bonusText, FlagBonus bonus, int bonusValue)
     {
         Name = name;
@@ -40,5 +48,11 @@ public partial class Flag : ObservableObject
         _level = flag.Level;
     }
 
-    public void LevelUp() => _level++;
+    public void LevelUp()
+    {
+        if (!IsMaxLevel)
+        {
+            _level++;
+        }
+    }
 }
