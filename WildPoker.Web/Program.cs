@@ -1,4 +1,6 @@
+using System.Reflection;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using Microsoft.JSInterop;
 using WildPoker.Services;
 using WildPoker.ViewModels;
 using WildPoker.Web;
@@ -25,4 +27,11 @@ builder.Services.AddSingleton<INavigationService>(x => x.GetRequiredService<WebN
 builder.Services.AddSingleton<WebToastService>();
 builder.Services.AddSingleton<IToastService>(x => x.GetRequiredService<WebToastService>());
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+
+// Browsers can keep an old game.js for a while after an update. The version in the address, which contains the commit,
+// makes sure that the script always belongs to this build of the game.
+var version = typeof(App).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+await host.Services.GetRequiredService<IJSRuntime>().InvokeVoidAsync("import", $"./game.js?v={Uri.EscapeDataString(version)}");
+
+await host.RunAsync();

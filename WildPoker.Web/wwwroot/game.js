@@ -1,5 +1,5 @@
 // Page scaling, the browser's back button, saved scores and the animations of the battle page.
-// Called from Services/GameScript.cs.
+// Called from Services/GameScript.cs. Loaded in Program.cs, with the version of the game in the address.
 window.wildPoker = (() => {
     const cardAnimationMs = 250;
     const flightMs = 400;
@@ -342,3 +342,16 @@ window.wildPoker = (() => {
         saveNickname: nickname => save(nicknameKey, nickname)
     };
 })();
+
+// Replaces the styles from index.html, which can still be from an older version, with the ones of this version.
+await new Promise(resolve => {
+    const current = document.querySelector('link[rel="stylesheet"]');
+    const styles = current.cloneNode();
+    styles.href = `game.css${new URL(import.meta.url).search}`;
+    styles.onload = () => {
+        current.remove();
+        resolve();
+    };
+    styles.onerror = resolve;
+    current.after(styles);
+});
