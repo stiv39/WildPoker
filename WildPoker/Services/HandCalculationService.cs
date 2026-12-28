@@ -104,10 +104,8 @@ public class HandCalculationService : IHandCalculationService
 
         if (count > 3 && rankCount[0] == 2 && rankCount[1] == 2)
         {
-            var pairCards1 = rankGroups.First(g => g.Count() == 2).ToList();
-            var pairCards2 = rankGroups.Skip(1).First(g => g.Count() == 2).ToList();
-            handCards.AddRange(pairCards1);
-            handCards.AddRange(pairCards2); // Add two pair cards
+            var pairCards = rankGroups.Where(g => g.Count() == 2).SelectMany(g => g);
+            handCards.AddRange(pairCards); // Add two pair cards
             return new HandRankResult(HandRank.TwoPair, CalculateCardsPower(handCards), handCards);
         }
 
