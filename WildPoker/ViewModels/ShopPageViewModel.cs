@@ -35,12 +35,20 @@ public partial class ShopPageViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
     private bool _isExistingFlagSelected = false;
 
+    [ObservableProperty]
+    private bool _isContinueWarningVisible = false;
+
     private bool IsOfferedFlagSelected => SelectedFlag != null && !IsExistingFlagSelected;
 
     public bool CanAddSelectedFlag => IsOfferedFlagSelected && _gamePageViewModel.CanAddFlag(SelectedFlag!);
 
     // A new flag is selected, but the player has to delete one first.
     public bool IsFlagSlotNeeded => IsOfferedFlagSelected && !_gamePageViewModel.CanAddFlag(SelectedFlag!);
+
+    // Shown when the player wants to leave the shop without a bonus.
+    public string ContinueWarningText => IsOfferedFlagSelected
+        ? $"You selected \"{SelectedFlag!.Name}\" but did not add it."
+        : "You did not select any bonus.";
 
     public string FlagSlotsText => $"Your flags {PlayerFlags.Count}/{AppConstants.max_number_of_flags}";
 
@@ -122,6 +130,31 @@ public partial class ShopPageViewModel : ObservableObject
 
         IsExistingFlagSelected = true;
         SelectedFlag = flag;
+    }
+
+    // Adding a bonus leaves the shop by itself, so this button always means leaving without one.
+    [RelayCommand]
+    private void AskToContinue()
+    {
+        OnPropertyChanged(nameof(ContinueWarningText));
+        IsContinueWarningVisible = true;
+    }
+
+    [RelayCommand]
+    private void StayInShop() => IsContinueWarningVisible = false;
+
+    // Back arrow or back button: closes the warning if it is open, otherwise shows it.
+    [RelayCommand]
+    private void GoBack()
+    {
+        if (IsContinueWarningVisible)
+        {
+            StayInShop();
+        }
+        else
+        {
+            AskToContinue();
+        }
     }
 
     [RelayCommand]

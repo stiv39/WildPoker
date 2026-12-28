@@ -12,4 +12,11 @@ public partial class ShopPage : ContentPage
 
 		vm.Initialize();
 	}
+
+	// The back button of an Android phone does not use the back arrow's command.
+	protected override bool OnBackButtonPressed()
+	{
+		((ShopPageViewModel)BindingContext).GoBackCommand.Execute(null);
+		return true;
+	}
 }

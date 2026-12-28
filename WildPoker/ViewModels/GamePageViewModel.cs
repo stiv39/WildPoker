@@ -75,7 +75,24 @@ public partial class GamePageViewModel : ObservableObject
     private bool _playerLost;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWinMessageVisible))]
     private bool _playerWin;
+
+    // Asks before going to the menu, because that ends the run.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWinMessageVisible))]
+    private bool _isLeaveWarningVisible;
+
+    public bool IsWinMessageVisible => PlayerWin && !IsLeaveWarningVisible;
+
+    // The battle can be lost while the warning is open; then there is no progress left to warn about.
+    partial void OnPlayerLostChanged(bool value)
+    {
+        if (value)
+        {
+            IsLeaveWarningVisible = false;
+        }
+    }
 
     private BonusResult _bonusResult = new BonusResult();
 
@@ -324,6 +341,25 @@ public partial class GamePageViewModel : ObservableObject
     private void StartNewGame() => InitNewGame(true);
 
     [RelayCommand]
+    private void AskToLeave() => IsLeaveWarningVisible = true;
+
+    [RelayCommand]
+    private void CancelLeave() => IsLeaveWarningVisible = false;
+
+    // Back arrow or back button: closes the warning if it is open, otherwise shows it.
+    [RelayCommand]
+    private async Task GoBack()
+    {
+        if (PlayerLost)
+        {
+            await NavigateToMainMenu();
+            return;
+        }
+
+        IsLeaveWarningVisible = !IsLeaveWarningVisible;
+    }
+
+    [RelayCommand]
     private async Task NavigateToMainMenu() => await Shell.Current.Navigation.PopToRootAsync();
 
     [RelayCommand]
@@ -374,6 +410,7 @@ public partial class GamePageViewModel : ObservableObject
         Player.Hand.Clear();
         PlayerLost = false;
         PlayerWin = false;
+        IsLeaveWarningVisible = false;
         SelectedFlag = null;
         FillHand();
     }

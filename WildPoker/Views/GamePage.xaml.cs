@@ -344,6 +344,13 @@ public partial class GamePage : ContentPage
         return new Point(x, y);
     }
 
+    // The back button of an Android phone does not use the back arrow's command.
+    protected override bool OnBackButtonPressed()
+    {
+        ((GamePageViewModel)BindingContext).GoBackCommand.Execute(null);
+        return true;
+    }
+
     private void OnCardAdded(object? sender, ElementEventArgs e)
     {
         Dispatcher.Dispatch(UpdateHandSpacing);

@@ -7,13 +7,16 @@
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
     xmlns:views="clr-namespace:WildPoker.Views"
-    Title="Shop"
     x:DataType="viewModels:ShopPageViewModel"
     BackgroundColor="#8A5426">
     <ContentPage.Resources>
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
         <toolkit:IsNullConverter x:Key="IsNullConverter" />
     </ContentPage.Resources>
+
+    <Shell.BackButtonBehavior>
+        <BackButtonBehavior Command="{Binding GoBackCommand}" />
+    </Shell.BackButtonBehavior>
 
     <Grid>
         <Image Aspect="AspectFill" Source="board_wood.png" />
@@ -225,11 +228,47 @@
                     Grid.Row="3"
                     Grid.ColumnSpan="2"
                     BackgroundColor="#8E1B1B"
-                    Command="{Binding GoToNextGameCommand}"
+                    Command="{Binding AskToContinueCommand}"
                     HorizontalOptions="Center"
                     Style="{StaticResource ActionButton}"
                     Text="Continue to next opponent"
                     WidthRequest="290" />
+
+                <!--  Warning before leaving without a bonus; the dark layer blocks the page behind it  -->
+                <Grid
+                    x:Name="ContinueWarning"
+                    Grid.RowSpan="4"
+                    Grid.ColumnSpan="2"
+                    IsVisible="{Binding IsContinueWarningVisible}"
+                    Style="{StaticResource DialogOverlay}">
+                    <Border Style="{StaticResource DialogPanel}">
+                        <VerticalStackLayout Spacing="10">
+                            <Label Style="{StaticResource DialogTitle}" Text="{Binding ContinueWarningText}" />
+                            <Label
+                                FontSize="16"
+                                Style="{StaticResource ParchmentText}"
+                                Text="Do you really want to continue without a bonus?" />
+                            <Grid
+                                Margin="0,10,0,0"
+                                ColumnDefinitions="*, *"
+                                ColumnSpacing="12">
+                                <Button
+                                    BackgroundColor="#2F8A34"
+                                    Command="{Binding StayInShopCommand}"
+                                    HeightRequest="50"
+                                    Style="{StaticResource ActionButton}"
+                                    Text="Back to shop" />
+                                <Button
+                                    Grid.Column="1"
+                                    BackgroundColor="#8E1B1B"
+                                    Command="{Binding GoToNextGameCommand}"
+                                    HeightRequest="50"
+                                    Style="{StaticResource ActionButton}"
+                                    Text="Continue" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
             </Grid>
         </views:ScaleToFitLayout>
     </Grid>

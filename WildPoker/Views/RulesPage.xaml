@@ -3,7 +3,6 @@
     x:Class="WildPoker.Views.RulesPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    Title="Game Rules"
     BackgroundColor="#8A5426">
     <ContentPage.Resources>
         <Style x:Key="RulesText" TargetType="Label">
