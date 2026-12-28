@@ -6,7 +6,8 @@ namespace WildPoker.Models;
 
 public partial class Player : ObservableObject
 {
-    public string Name { get; }
+    // Null when the player was not asked for a nickname.
+    public string? Name { get; }
     public ObservableCollection<Card> Hand { get; } = [];
 
     public ObservableCollection<Flag> Flags { get; } = [];
@@ -15,7 +16,7 @@ public partial class Player : ObservableObject
 
     public int Chips { get; set; } = 1000;
 
-    public Player(string name)
+    public Player(string? name)
     {
         Name = name;
     }

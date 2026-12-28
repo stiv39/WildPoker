@@ -59,6 +59,7 @@ The game is written in C#. There is an app made with [.NET MAUI](https://learn.m
 | `WildPoker.Core` | Game rules, scores and view models, shared by both versions |
 | `WildPoker` | The app, and the pictures and fonts for both versions |
 | `WildPoker.Web` | The web version |
+| `WildPoker.Leaderboard` | Online leaderboard of the web version |
 
 The version number of both is set in `Directory.Build.props`.
 
@@ -93,4 +94,28 @@ dotnet publish WildPoker.Web -c Release -o publish
 
 Then upload everything in `publish/wwwroot`. The game needs no server code, so any static web hosting works, and it can be in any folder of the website.
 
+The web version asks for a nickname before the first game. It is saved in the browser and can be changed in the menu.
+
 Refreshing or closing the page ends the current game. Saved scores stay.
+
+### Leaderboard
+
+The web version can show the best scores of all players. They are saved by a small [Cloudflare Worker](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database. The address of the Worker is `LeaderboardUrl` in `WildPoker.Web/wwwroot/appsettings.json`. When it's empty, the leaderboard is hidden.
+
+You need Node.js. To try it on your computer, start it next to the web version, which then uses it by itself:
+
+```
+cd WildPoker.Leaderboard
+npm install
+npm run dev
+```
+
+To put changes online, sign in with `npx wrangler login` and run `npm run migrate` and `npm run deploy`.
+
+To remove a score with a rude nickname:
+
+```
+npx wrangler d1 execute wildpoker-leaderboard --remote --command "DELETE FROM scores WHERE nickname = 'the nickname'"
+```
+
+The service refuses impossible scores, but scores are counted in the player's browser, so a skilled player can still send a fake one.

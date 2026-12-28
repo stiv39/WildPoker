@@ -27,5 +27,9 @@ public class GameScript(IJSRuntime js)
 
     public void SaveScores(string scores) => ((IJSInProcessRuntime)js).InvokeVoid("wildPoker.saveScores", scores);
 
+    public string LoadNickname() => ((IJSInProcessRuntime)js).Invoke<string>("wildPoker.loadNickname");
+
+    public void SaveNickname(string nickname) => ((IJSInProcessRuntime)js).InvokeVoid("wildPoker.saveNickname", nickname);
+
     private static string[] GetNames(IReadOnlyList<Card> cards) => [.. cards.Select(x => x.ImageName)];
 }

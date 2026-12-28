@@ -1,0 +1,60 @@
+@inject NicknameService Nicknames
+@inject LeaderboardService Leaderboard
+
+<Dialog Title="Enter your nickname">
+    <ChildContent>
+        <form id="nickname-form" @onsubmit="SaveAsync">
+            <input @ref="_input" class="nickname-input" aria-label="Nickname" aria-describedby="nickname-hint" maxlength="@NicknameService.MaxLength"
+                   autocomplete="nickname" spellcheck="false" enterkeyhint="done" @bind="_nickname" @bind:event="oninput" />
+        </form>
+        <p id="nickname-hint" class="small @(_nickname != "" && !IsValid ? "warning" : null)">
+            @NicknameService.MinLength to @NicknameService.MaxLength characters: letters, numbers, spaces, - and _
+        </p>
+        @if (Leaderboard.IsAvailable)
+        {
+            <p class="small">Other players will see it in the top scores.</p>
+        }
+    </ChildContent>
+    <Buttons>
+        <button type="submit" form="nickname-form" class="action green" disabled="@(!IsValid)">@SaveText</button>
+        <button type="button" class="action red" @onclick="OnCancelled">Cancel</button>
+    </Buttons>
+</Dialog>
+
+@code {
+    private ElementReference _input;
+    private string _nickname = "";
+
+    [Parameter, EditorRequired]
+    public string SaveText { get; set; } = "";
+
+    [Parameter]
+    public EventCallback OnSaved { get; set; }
+
+    [Parameter]
+    public EventCallback OnCancelled { get; set; }
+
+    private bool IsValid => NicknameService.IsValid(_nickname);
+
+    protected override void OnInitialized() => _nickname = Nicknames.Nickname ?? "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await _input.FocusAsync();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        // Enter also works while the button is disabled.
+        if (!IsValid)
+        {
+            return;
+        }
+
+        Nicknames.Save(_nickname);
+        await OnSaved.InvokeAsync();
+    }
+}

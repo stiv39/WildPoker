@@ -1,0 +1,22 @@
+<table>
+    <thead>
+        <tr><th></th><th>Nickname</th><th>Score</th><th>Castles</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Rows)
+        {
+            <tr>
+                <td class="position">@row.Position.</td>
+                <td class="nickname">@(row.Nickname ?? "–")</td>
+                <td class="score">@row.Score</td>
+                <td>@row.Castles</td>
+                <td>@row.Date.ToString("d")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<ScoreRow> Rows { get; set; } = [];
+}

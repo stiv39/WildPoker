@@ -153,7 +153,7 @@ public partial class GamePageViewModel : ObservableObject
     // Blocks input while an animation is running.
     private bool _isAnimating;
 
-    public void InitializeGame(string name)
+    public void InitializeGame(string? name)
     {
         Player = new Player(name);
 
@@ -448,7 +448,7 @@ public partial class GamePageViewModel : ObservableObject
     // Saved after every castle, so the score is kept even if the player closes the game.
     private void SaveScore()
     {
-        _scoreService.SaveScore(new ScoreEntry(_gameId, Score, CastlesDefeated, DateTime.Now));
+        _scoreService.SaveScore(new ScoreEntry(_gameId, Score, CastlesDefeated, DateTime.Now, Player.Name));
         UpdateBestScore();
     }
 

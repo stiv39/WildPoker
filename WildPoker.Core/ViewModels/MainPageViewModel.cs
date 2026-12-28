@@ -16,10 +16,10 @@ public partial class MainPageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task NavigateToGamePage()
+    private async Task NavigateToGamePage(string? nickname)
     {
         // The game page is kept in memory, so start a new game every time Play is pressed.
-        _gamePageViewModel.InitializeGame("Player");
+        _gamePageViewModel.InitializeGame(nickname);
 
         await _navigationService.GoToAsync(AppPage.Game);
     }

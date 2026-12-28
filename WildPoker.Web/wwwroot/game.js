@@ -24,6 +24,7 @@ window.wildPoker = (() => {
     const cubicOut = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
     const scoresKey = 'wildpoker.top_scores';
+    const nicknameKey = 'wildpoker.nickname';
 
     // Smallest size at which everything on a page fits; smaller windows get a scaled down page.
     const landscapeSize = { width: 900, height: 660 };
@@ -317,21 +318,27 @@ window.wildPoker = (() => {
     }
 
     // The browser can refuse to store anything, for example in a private window. The game must work without it.
-    function loadScores() {
+    function load(key) {
         try {
-            return localStorage.getItem(scoresKey) ?? '';
+            return localStorage.getItem(key) ?? '';
         } catch {
             return '';
         }
     }
 
-    function saveScores(scores) {
+    function save(key, text) {
         try {
-            localStorage.setItem(scoresKey, scores);
+            localStorage.setItem(key, text);
         } catch (error) {
-            console.warn('The scores could not be saved.', error);
+            console.warn('The browser did not save the data.', error);
         }
     }
 
-    return { start, setPage, animateAttack, animateCardsLeaving, animateCastleHit, animateCastleCollapse, restoreCastle, loadScores, saveScores };
+    return {
+        start, setPage, animateAttack, animateCardsLeaving, animateCastleHit, animateCastleCollapse, restoreCastle,
+        loadScores: () => load(scoresKey),
+        saveScores: scores => save(scoresKey, scores),
+        loadNickname: () => load(nicknameKey),
+        saveNickname: nickname => save(nicknameKey, nickname)
+    };
 })();

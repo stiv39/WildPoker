@@ -14,10 +14,12 @@ builder.Services.AddTransient<ScoresPageViewModel>();
 
 builder.Services.AddSingleton<IHandCalculationService, HandCalculationService>();
 builder.Services.AddSingleton<IFlagService, FlagService>();
-builder.Services.AddSingleton<IScoreService, ScoreService>();
+builder.Services.AddSingleton<LeaderboardService>();
+builder.Services.AddSingleton<IScoreService, WebScoreService>();
 builder.Services.AddSingleton<IScoreStorage, BrowserScoreStorage>();
 
 builder.Services.AddSingleton<GameScript>();
+builder.Services.AddSingleton<NicknameService>();
 builder.Services.AddSingleton<WebNavigationService>();
 builder.Services.AddSingleton<INavigationService>(x => x.GetRequiredService<WebNavigationService>());
 builder.Services.AddSingleton<WebToastService>();

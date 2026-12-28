@@ -1,0 +1,32 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "wildpoker-leaderboard",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"vars": {
+		// The website that may use the leaderboard
+		"ALLOWED_ORIGIN": "https://stiv39.github.io"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "wildpoker-leaderboard",
+			// Not a secret. Printed by "wrangler d1 create wildpoker-leaderboard".
+			"database_id": "7aa7233b-0828-45ae-9fab-ecf1251c8308"
+		}
+	],
+	"ratelimits": [
+		{
+			"name": "SAVE_LIMIT",
+			"namespace_id": "3901",
+			"simple": { "limit": 20, "period": 60 }
+		},
+		{
+			"name": "READ_LIMIT",
+			"namespace_id": "3902",
+			"simple": { "limit": 60, "period": 60 }
+		}
+	]
+}

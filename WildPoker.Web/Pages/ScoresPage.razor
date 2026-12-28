@@ -1,30 +1,69 @@
 @inject ScoresPageViewModel Vm
+@inject LeaderboardService Leaderboard
 
 <div class="page paper scores">
     <h1 class="paper-title">Top 10 scores</h1>
     <div class="paper-content parchment">
-        @if (Vm.HasNoScores)
+        @if (Leaderboard.IsAvailable)
         {
-            <p class="no-scores">No scores yet. Defeat a castle to get on the list!</p>
+            <div class="tabs">
+                <button aria-pressed="@(_isAllPlayers ? "false" : "true")" @onclick="() => _isAllPlayers = false">My scores</button>
+                <button aria-pressed="@(_isAllPlayers ? "true" : "false")" @onclick="ShowAllPlayersAsync">All players</button>
+            </div>
+        }
+
+        @if (!_isAllPlayers)
+        {
+            @if (Vm.HasNoScores)
+            {
+                <p class="no-scores">No scores yet. Defeat a castle to get on the list!</p>
+            }
+            else
+            {
+                <ScoreTable Rows="Vm.Scores" />
+            }
+        }
+        else if (_isLoading)
+        {
+            <p class="no-scores">Loading scores&hellip;</p>
+        }
+        else if (_allPlayers == null)
+        {
+            <div class="no-scores">
+                <p>The leaderboard is not available right now.</p>
+                <button class="action green" @onclick="ShowAllPlayersAsync">Try again</button>
+            </div>
+        }
+        else if (_allPlayers.Count == 0)
+        {
+            <p class="no-scores">No scores yet. Be the first one on the list!</p>
         }
         else
         {
-            <table>
-                <thead>
-                    <tr><th></th><th>Score</th><th>Castles</th><th>Date</th></tr>
-                </thead>
-                <tbody>
-                    @foreach (var row in Vm.Scores)
-                    {
-                        <tr>
-                            <td class="position">@row.Position.</td>
-                            <td class="score">@row.Score</td>
-                            <td>@row.Castles</td>
-                            <td>@row.Date.ToString("d")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+            <ScoreTable Rows="_allPlayers" />
         }
     </div>
 </div>
+
+@code {
+    private bool _isAllPlayers;
+    private bool _isLoading;
+
+    // Null when they could not be loaded.
+    private IReadOnlyList<ScoreRow>? _allPlayers;
+
+    private async Task ShowAllPlayersAsync()
+    {
+        _isAllPlayers = true;
+
+        if (_isLoading)
+        {
+            return;
+        }
+
+        _isLoading = true;
+        var scores = await Leaderboard.GetTopScoresAsync();
+        _allPlayers = scores?.Select((x, i) => new ScoreRow(i + 1, x.Score, x.Castles, x.Date.ToLocalTime(), x.Nickname)).ToList();
+        _isLoading = false;
+    }
+}
