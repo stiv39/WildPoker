@@ -200,20 +200,27 @@ public partial class GamePageViewModel : ObservableObject
 
     private void InitNewGame(bool reset)
     {
-        CurrentRound = 1;
         _enemyCount = reset ? 1 : _enemyCount + 1;
-
-        Card_change_count = 0;
-
-        EnemyHealth = _enemyCount * AppConstants.enemy_health;
-        EnemyName = $"Castle {_enemyCount}";
-        HighestCardRank = "";
 
         if (reset)
         {
             _bonusResult = new BonusResult();
             Player.Flags.Clear();
         }
+
+        StartBattle();
+    }
+
+    // Deals a fresh battle against the current castle without moving on to the next one.
+    private void StartBattle()
+    {
+        CurrentRound = 1;
+        Card_change_count = 0;
+
+        // 50, 150, 250, ...
+        EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;
+        EnemyName = $"Castle {_enemyCount}";
+        HighestCardRank = "";
 
         UpdateChangeCardsButtonText();
         UpdatePlayButtonText();
@@ -237,7 +244,7 @@ public partial class GamePageViewModel : ObservableObject
         if (flagAlreadyThere != null)
         {
             Player.Flags.Remove(flagAlreadyThere);
-            var newFlag = new Flag(flag);
+            var newFlag = new Flag(flagAlreadyThere);
             newFlag.LevelUp();
 
             Player.Flags.Add(newFlag);
@@ -262,7 +269,7 @@ public partial class GamePageViewModel : ObservableObject
 
         RefreshBonus();
 
-        InitNewGame(false);
+        StartBattle();
     }
 
     public void RemovePlayerFlag(Flag f)
@@ -271,7 +278,7 @@ public partial class GamePageViewModel : ObservableObject
 
         RefreshBonus();
 
-        InitNewGame(false);
+        StartBattle();
     }
 
     private void RefreshBonus() => _bonusResult = _handCalculationService.CalculateFlagBonus([.. Player.Flags]);

@@ -77,7 +77,7 @@ public partial class ShopPageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task GoToNextGame() => await Shell.Current.GoToAsync(nameof(GamePage));
+    private async Task GoToNextGame() => await Shell.Current.GoToAsync("..");
 
     [RelayCommand]
     private async Task AddBonus()
@@ -85,7 +85,7 @@ public partial class ShopPageViewModel : ObservableObject
         var toast = Toast.Make("BONUS ADDED!!", ToastDuration.Short);
         await toast.Show();
         _gamePageViewModel.AddBonus(SelectedFlag);
-        await Shell.Current.GoToAsync(nameof(GamePage));
+        await Shell.Current.GoToAsync("..");
     }
 
     [RelayCommand]
