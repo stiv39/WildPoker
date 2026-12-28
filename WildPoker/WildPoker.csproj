@@ -28,7 +28,7 @@
 
 		<!-- Versions -->
 		<!-- Shown in the title bar -->
-		<ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
+		<ApplicationDisplayVersion>0.4.0</ApplicationDisplayVersion>
 		<Version>$(ApplicationDisplayVersion)</Version>
 		<ApplicationVersion>1</ApplicationVersion>
 

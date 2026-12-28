@@ -13,10 +13,7 @@ namespace WildPoker
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
-                .UseMauiCommunityToolkit(options =>
-                {
-                    options.SetShouldEnableSnackbarOnWindows(true);
-                })
+                .UseMauiCommunityToolkit()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -44,6 +41,7 @@ namespace WildPoker
             builder.Services.AddSingleton<IFlagService, FlagService>();
             builder.Services.AddSingleton(Preferences.Default);
             builder.Services.AddSingleton<IScoreService, ScoreService>();
+            builder.Services.AddSingleton<IToastService, ToastService>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

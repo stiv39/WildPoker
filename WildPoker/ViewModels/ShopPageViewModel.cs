@@ -1,6 +1,4 @@
-﻿using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Maui.Core;
-using CommunityToolkit.Maui.Core.Extensions;
+﻿using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
@@ -15,6 +13,7 @@ public partial class ShopPageViewModel : ObservableObject
 {
     private readonly GamePageViewModel _gamePageViewModel;
     private readonly IFlagService _flagService;
+    private readonly IToastService _toastService;
 
     [ObservableProperty]
     private ObservableCollection<Flag> _flags = [];
@@ -54,10 +53,11 @@ public partial class ShopPageViewModel : ObservableObject
 
     public string FlagSlotsFullText => $"All {AppConstants.max_number_of_flags} flag slots are full. Delete one of your flags to add this one.";
 
-    public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService)
+    public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService, IToastService toastService)
     {
         _gamePageViewModel = gamePageViewModel;
         _flagService = flagService;
+        _toastService = toastService;
 
         Initialize();
 
@@ -168,9 +168,8 @@ public partial class ShopPageViewModel : ObservableObject
             return;
         }
 
-        var toast = Toast.Make("BONUS ADDED!!", ToastDuration.Short);
-        await toast.Show();
         _gamePageViewModel.AddBonus(SelectedFlag!);
+        _toastService.Show("Bonus added!!");
         await Shell.Current.GoToAsync("..");
     }
 
