@@ -11,7 +11,7 @@
     <Grid>
         <Image Aspect="AspectFill" Source="board_wood.png" />
 
-        <views:ScaleToFitLayout MinContentHeight="620" MinContentWidth="760">
+        <views:ScaleToFitLayout MinContentHeight="670" MinContentWidth="760">
             <Grid
                 x:Name="RootGrid"
                 Padding="10"
@@ -107,6 +107,14 @@
                             HeightRequest="58"
                             Style="{StaticResource ActionButton}"
                             Text="Rules" />
+
+                        <Button
+                            BackgroundColor="#8A45C2"
+                            Command="{Binding NavigateToScoresPageCommand}"
+                            FontSize="20"
+                            HeightRequest="58"
+                            Style="{StaticResource ActionButton}"
+                            Text="Top scores" />
 
                         <Button
                             BackgroundColor="#8E1B1B"

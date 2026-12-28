@@ -30,6 +30,12 @@ public partial class MainPageViewModel : ObservableObject
         await NavigateAsync(nameof(RulesPage));
     }
 
+    [RelayCommand]
+    private async Task NavigateToScoresPage()
+    {
+        await NavigateAsync(nameof(ScoresPage));
+    }
+
     private Task NavigateAsync(string pageName) => Shell.Current.GoToAsync(pageName);
     
 }

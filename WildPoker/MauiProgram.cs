@@ -31,6 +31,9 @@ namespace WildPoker
             builder.Services.AddSingleton<RulesPage>();
             builder.Services.AddSingleton<RulesPageViewModel>();
 
+            builder.Services.AddTransient<ScoresPage>();
+            builder.Services.AddTransient<ScoresPageViewModel>();
+
             builder.Services.AddTransient<ShopPage>();
             builder.Services.AddTransient<ShopPageViewModel>();
 
@@ -39,6 +42,8 @@ namespace WildPoker
 
             builder.Services.AddScoped<IHandCalculationService, HandCalculationService>();
             builder.Services.AddSingleton<IFlagService, FlagService>();
+            builder.Services.AddSingleton(Preferences.Default);
+            builder.Services.AddSingleton<IScoreService, ScoreService>();
 
 #if DEBUG
     		builder.Logging.AddDebug();

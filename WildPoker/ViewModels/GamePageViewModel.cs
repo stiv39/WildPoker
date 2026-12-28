@@ -16,10 +16,12 @@ public partial class GamePageViewModel : ObservableObject
     private const int CountdownFrameMs = 10;
 
     private readonly IHandCalculationService _handCalculationService;
+    private readonly IScoreService _scoreService;
 
-    public GamePageViewModel(IHandCalculationService handCalculationService)
+    public GamePageViewModel(IHandCalculationService handCalculationService, IScoreService scoreService)
     {
         _handCalculationService = handCalculationService;
+        _scoreService = scoreService;
     }
 
     public int Max_round => AppConstants.max_round + _bonusResult.PlayIncrease;
@@ -55,6 +57,27 @@ public partial class GamePageViewModel : ObservableObject
 
     [ObservableProperty]
     private int _enemyLevel;
+
+    // Points for the castles defeated in this game. See AddCastlePoints.
+    [ObservableProperty]
+    private int _score;
+
+    [ObservableProperty]
+    private int _castlesDefeated;
+
+    // Explains the points for the last defeated castle.
+    [ObservableProperty]
+    private string _castlePointsText;
+
+    // Points for the combinations played in this battle. They count only if the castle is defeated.
+    private int _combinationPoints;
+
+    // The best score of all games, this one included.
+    [ObservableProperty]
+    private int _bestScore;
+
+    // Identifies this game in the list of top scores.
+    private Guid _gameId;
 
     [ObservableProperty]
     private string _enemyImage;
@@ -170,6 +193,7 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         int damage = CalculateDamage();
+        int combinationPoints = (int)_handCalculationService.GetHandRank(Player.SelectedCards).HandRank;
         SelectedCard = null;
 
         if (!await RunAnimation(() => AnimateAttack?.Invoke(Player.SelectedCards, damage) ?? Task.CompletedTask))
@@ -178,6 +202,7 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         EnemyHealth = Math.Max(0, EnemyHealth - damage);
+        _combinationPoints += combinationPoints;
         ClearSelectionInfo();
         RemoveSelectedCardsFromHand();
 
@@ -190,6 +215,8 @@ public partial class GamePageViewModel : ObservableObject
         {
             if (await RunAnimation(() => AnimateCastleCollapse?.Invoke() ?? Task.CompletedTask))
             {
+                AddCastlePoints();
+                SaveScore();
                 PlayerWin = true;
             }
 
@@ -407,12 +434,37 @@ public partial class GamePageViewModel : ObservableObject
     private int CalculateDamage() =>
         _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round, Card_change_count, Max_card_change);
 
+    // Every played combination gives its own value, and turns and card changes that were not used give extra points.
+    private void AddCastlePoints()
+    {
+        int turnPoints = (Max_round - CurrentRound) * AppConstants.points_per_unused_turn;
+        int changePoints = (Max_card_change - Card_change_count) * AppConstants.points_per_unused_card_change;
+        int points = _combinationPoints + turnPoints + changePoints;
+
+        Score += points;
+        CastlesDefeated++;
+        CastlePointsText = $"+{points} points: combinations {_combinationPoints}, unused turns {turnPoints}, unused changes {changePoints}";
+    }
+
+    // Saved after every castle, so the score is kept even if the player closes the game.
+    private void SaveScore()
+    {
+        _scoreService.SaveScore(new ScoreEntry(_gameId, Score, CastlesDefeated, DateTime.Now));
+        UpdateBestScore();
+    }
+
+    private void UpdateBestScore() => BestScore = _scoreService.GetTopScores().FirstOrDefault()?.Score ?? 0;
+
     private void InitNewGame(bool reset)
     {
         _enemyCount = reset ? 1 : _enemyCount + 1;
 
         if (reset)
         {
+            Score = 0;
+            CastlesDefeated = 0;
+            _gameId = Guid.NewGuid();
+            UpdateBestScore();
             _bonusResult = new BonusResult();
             Player.Flags.Clear();
         }
@@ -425,6 +477,7 @@ public partial class GamePageViewModel : ObservableObject
     {
         CurrentRound = 1;
         Card_change_count = 0;
+        _combinationPoints = 0;
 
         // 50, 150, 250, ...
         EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;

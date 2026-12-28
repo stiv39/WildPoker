@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="WildPoker.Views.ScoresPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+    Title="Top scores"
+    x:DataType="viewModels:ScoresPageViewModel"
+    BackgroundColor="#8A5426">
+
+    <Grid>
+        <Image Aspect="AspectFill" Source="board_wood.png" />
+
+        <Grid
+            Padding="10"
+            MaximumWidthRequest="560"
+            RowDefinitions="44, *">
+            <Border
+                Grid.RowSpan="2"
+                Margin="0,20,0,0"
+                Style="{StaticResource ParchmentPanel}">
+                <Grid Margin="0,24,0,0">
+                    <Label
+                        FontSize="16"
+                        IsVisible="{Binding HasNoScores}"
+                        Style="{StaticResource ParchmentText}"
+                        Text="No scores yet. Defeat a castle to get on the list!"
+                        VerticalOptions="Center" />
+
+                    <ScrollView IsVisible="{Binding HasScores}">
+                        <VerticalStackLayout Padding="28,8,28,20">
+                            <Grid ColumnDefinitions="50, *, *, 100" HeightRequest="32">
+                                <Label
+                                    Grid.Column="1"
+                                    Style="{StaticResource ParchmentText}"
+                                    HorizontalTextAlignment="Start"
+                                    Text="Score" />
+                                <Label
+                                    Grid.Column="2"
+                                    Style="{StaticResource ParchmentText}"
+                                    HorizontalTextAlignment="Start"
+                                    Text="Castles" />
+                                <Label
+                                    Grid.Column="3"
+                                    Style="{StaticResource ParchmentText}"
+                                    HorizontalTextAlignment="End"
+                                    Text="Date" />
+                            </Grid>
+                            <VerticalStackLayout x:Name="Rows" BindableLayout.ItemsSource="{Binding Scores}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="viewModels:ScoreRow">
+                                        <Grid
+                                            ColumnDefinitions="50, *, *, 100"
+                                            HeightRequest="48"
+                                            RowDefinitions="1, *">
+                                            <BoxView Grid.ColumnSpan="4" Color="#B89B68" />
+                                            <Label
+                                                Grid.Row="1"
+                                                FontAttributes="Bold"
+                                                FontSize="18"
+                                                Text="{Binding Position, StringFormat='{0}.'}"
+                                                TextColor="#B3301F"
+                                                VerticalOptions="Center" />
+                                            <Label
+                                                Grid.Row="1"
+                                                Grid.Column="1"
+                                                FontAttributes="Bold"
+                                                FontSize="22"
+                                                Text="{Binding Score}"
+                                                TextColor="#2F7A2F"
+                                                VerticalOptions="Center" />
+                                            <Label
+                                                Grid.Row="1"
+                                                Grid.Column="2"
+                                                FontSize="18"
+                                                Text="{Binding Castles}"
+                                                TextColor="{StaticResource DarkWood}"
+                                                VerticalOptions="Center" />
+                                            <Label
+                                                Grid.Row="1"
+                                                Grid.Column="3"
+                                                FontSize="16"
+                                                HorizontalTextAlignment="End"
+                                                Style="{StaticResource ParchmentText}"
+                                                Text="{Binding Date, StringFormat='{0:d}'}"
+                                                VerticalOptions="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </ScrollView>
+                </Grid>
+            </Border>
+
+            <!--  Title  -->
+            <Border
+                Padding="36,0"
+                BackgroundColor="#B3301F"
+                HorizontalOptions="Center"
+                Stroke="#6E1A10"
+                StrokeShape="RoundRectangle 10"
+                StrokeThickness="2">
+                <Label
+                    FontAttributes="Bold"
+                    FontSize="22"
+                    Text="Top 10 scores"
+                    TextColor="White"
+                    VerticalOptions="Center" />
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
