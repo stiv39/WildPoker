@@ -8,9 +8,19 @@ namespace WildPoker.ViewModels;
 
 public partial class MainPageViewModel : ObservableObject
 {
+    private readonly GamePageViewModel _gamePageViewModel;
+
+    public MainPageViewModel(GamePageViewModel gamePageViewModel)
+    {
+        _gamePageViewModel = gamePageViewModel;
+    }
+
     [RelayCommand]
     private async Task NavigateToGamePage()
     {
+        // The game page is kept in memory, so start a new game every time Play is pressed.
+        _gamePageViewModel.InitializeGame("Player");
+
         await NavigateAsync(nameof(GamePage));
     }
 

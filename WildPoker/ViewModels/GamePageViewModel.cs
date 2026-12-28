@@ -147,8 +147,16 @@ public partial class GamePageViewModel : ObservableObject
         Card_change_count++;
         UpdateChangeCardsButtonText();
         RemoveSelectedCardsFromHand();
+        ClearSelectionInfo();
 
         FillHand();
+    }
+
+    // Clears the hand name and the card preview once the selected cards are gone.
+    private void ClearSelectionInfo()
+    {
+        HighestCardRank = "";
+        SelectedCard = null;
     }
 
     private void RemoveSelectedCardsFromHand()
@@ -220,7 +228,7 @@ public partial class GamePageViewModel : ObservableObject
     {
         var enemyHpCalculated = EnemyHealth - _handCalculationService.CalculateHandDamage(Player.SelectedCards, [.. Player.Flags], CurrentRound, Max_round, Card_change_count, Max_card_change);
         EnemyHealth = enemyHpCalculated < 0 ? 0 : enemyHpCalculated;
-        HighestCardRank = "";
+        ClearSelectionInfo();
     }
 
     private void InitNewGame(bool reset)
@@ -245,7 +253,7 @@ public partial class GamePageViewModel : ObservableObject
         // 50, 150, 250, ...
         EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;
         EnemyName = $"Castle {_enemyCount}";
-        HighestCardRank = "";
+        ClearSelectionInfo();
 
         UpdateChangeCardsButtonText();
         UpdatePlayButtonText();
@@ -253,7 +261,6 @@ public partial class GamePageViewModel : ObservableObject
         Deck = new Deck();
         Deck.Shuffle();
         Player.Hand.Clear();
-        SelectedCard = null;
         PlayerLost = false;
         PlayerWin = false;
         SelectedFlag = null;
