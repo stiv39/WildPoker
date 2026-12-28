@@ -1,11 +1,9 @@
-﻿using CommunityToolkit.Maui.Core.Extensions;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Diagnostics;
 using WildPoker.Constants;
 using WildPoker.Models;
 using WildPoker.Services;
-using WildPoker.Views;
 
 namespace WildPoker.ViewModels;
 
@@ -17,11 +15,13 @@ public partial class GamePageViewModel : ObservableObject
 
     private readonly IHandCalculationService _handCalculationService;
     private readonly IScoreService _scoreService;
+    private readonly INavigationService _navigationService;
 
-    public GamePageViewModel(IHandCalculationService handCalculationService, IScoreService scoreService)
+    public GamePageViewModel(IHandCalculationService handCalculationService, IScoreService scoreService, INavigationService navigationService)
     {
         _handCalculationService = handCalculationService;
         _scoreService = scoreService;
+        _navigationService = navigationService;
     }
 
     public int Max_round => AppConstants.max_round + _bonusResult.PlayIncrease;
@@ -419,13 +419,12 @@ public partial class GamePageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task NavigateToMainMenu() => await Shell.Current.Navigation.PopToRootAsync();
+    private async Task NavigateToMainMenu() => await _navigationService.GoToAsync(AppPage.Menu);
 
     [RelayCommand]
     private async Task NavigateToShopPage()
     {
-
-        await Shell.Current.GoToAsync(nameof(ShopPage));
+        await _navigationService.GoToAsync(AppPage.Shop);
 
         InitNewGame(false);
     }
@@ -512,7 +511,6 @@ public partial class GamePageViewModel : ObservableObject
     private void UpdatePlayButtonText() => PlayButtonText = $"Play\n {CurrentRound}/{Max_round}";
     private void UpdateChangeCardsButtonText() => ChangeCardsButtonText = $"Change\n   {Card_change_count}/{Max_card_change}";
 
-    // A flag the player already owns is upgraded in place, so it never needs a free slot.
     // A flag that the player already has is upgraded and needs no free slot, but only up to the highest level.
     public bool CanAddFlag(Flag flag) => Player.Flags.FirstOrDefault(x => x.Name == flag.Name) is { } owned
         ? !owned.IsMaxLevel

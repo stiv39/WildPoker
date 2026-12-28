@@ -1,0 +1,32 @@
+@* A waving flag on a pole, coloured by its level. *@
+<span class="flag" aria-hidden="@(!IsTextVisible)">
+    <svg viewBox="0 0 118 102" aria-hidden="true">
+        <defs>
+            <linearGradient id="folds" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#000" stop-opacity=".25" />
+                <stop offset=".25" stop-color="#fff" stop-opacity=".19" />
+                <stop offset=".55" stop-color="#000" stop-opacity=".22" />
+                <stop offset=".8" stop-color="#fff" stop-opacity=".16" />
+                <stop offset="1" stop-color="#000" stop-opacity=".19" />
+            </linearGradient>
+        </defs>
+        <rect x="4" y="8" width="5" height="94" rx="2" fill="#E3C79A" />
+        <circle cx="6.5" cy="5.5" r="5.5" fill="#F2C230" />
+        <path d="@Cloth" transform="translate(9 8)" fill="@FlagColors.GetColor(Flag.Level)" />
+        <path d="@Cloth" transform="translate(9 8)" fill="url(#folds)" />
+    </svg>
+    @if (IsTextVisible)
+    {
+        <span class="flag-text"><b>@Flag.Name</b><span>@Flag.LevelText</span></span>
+    }
+</span>
+
+@code {
+    private const string Cloth = "M0,6 C18,-2 36,-2 54,6 S90,14 108,6 V66 C90,74 72,74 54,66 S18,58 0,66 Z";
+
+    [Parameter, EditorRequired]
+    public Flag Flag { get; set; } = null!;
+
+    [Parameter]
+    public bool IsTextVisible { get; set; } = true;
+}

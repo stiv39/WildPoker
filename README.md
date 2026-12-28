@@ -48,11 +48,21 @@ You get points for every castle you defeat:
 - 5 points for each unused turn
 - 5 points for each unused card change
 
-For example, playing two pair three times to defeat a castle, with no turns or changes left, gives 75 points. Your 10 best scores are saved on your device and shown on the **Top scores** page.
+For example, playing two pair three times to defeat a castle, with no turns or changes left, gives 75 points. Your 10 best scores are saved on your device, or in your browser if you play the web version, and shown on the **Top scores** page.
 
 ## Building the game
 
-The game is written in C# with [.NET MAUI](https://learn.microsoft.com/dotnet/maui/) and the .NET MAUI Community Toolkit.
+The game is written in C#. There is an app made with [.NET MAUI](https://learn.microsoft.com/dotnet/maui/), and a web version made with [Blazor WebAssembly](https://learn.microsoft.com/aspnet/core/blazor/). Both use the same game rules.
+
+| Folder | Contents |
+|---|---|
+| `WildPoker.Core` | Game rules, scores and view models, shared by both versions |
+| `WildPoker` | The app, and the pictures and fonts for both versions |
+| `WildPoker.Web` | The web version |
+
+The version number of both is set in `Directory.Build.props`.
+
+### App
 
 You need the .NET 9 SDK with the .NET MAUI workload, or Visual Studio 2022 with the .NET MAUI workload.
 
@@ -64,3 +74,23 @@ You need the .NET 9 SDK with the .NET MAUI workload, or Visual Studio 2022 with 
   ```
 
 The project also targets Android, iOS and macOS, but so far the game has mainly been tested on Windows.
+
+### Web version
+
+You only need the .NET 9 SDK. Start the game and open http://localhost:5210:
+
+```
+dotnet run --project WildPoker.Web
+```
+
+Every change on the `master` branch that affects the web version is published to GitHub Pages by `.github/workflows/publish-web.yml`. This has to be turned on once in the repository on GitHub: **Settings > Pages > Source > GitHub Actions**.
+
+To put it on another website, publish it yourself:
+
+```
+dotnet publish WildPoker.Web -c Release -o publish
+```
+
+Then upload everything in `publish/wwwroot`. The game needs no server code, so any static web hosting works, and it can be in any folder of the website.
+
+Refreshing or closing the page ends the current game. Saved scores stay.

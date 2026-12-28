@@ -1,0 +1,98 @@
+@inherits ViewModelPage<ShopPageViewModel>
+@inject WebNavigationService Navigation
+
+<div class="page shop">
+    <section class="scene parchment">
+        <h1 class="hanging-sign">Shop</h1>
+        <div class="castle"><img src="images/shop_stall.svg" alt="" /></div>
+    </section>
+
+    <section class="own-flags board">
+        <h2>@Vm.FlagSlotsText</h2>
+        <div class="flag-row">
+            @foreach (var flag in Vm.PlayerFlags)
+            {
+                <div class="own-flag" @key="flag">
+                    <button class="flag-button" aria-pressed="@Pressed(flag)" @onclick="() => Vm.ToggleExistingFlagSelectionCommand.Execute(flag)">
+                        <FlagView Flag="flag" />
+                    </button>
+                    <button class="delete" aria-label="Delete flag @flag.Name" title="Delete flag" @onclick="() => Vm.RemovePlayerFlagCommand.Execute(flag)">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM8 9h8v10H8V9zm7.5-5l-1-1h-5l-1 1H5v2h14V4h-3.5z" fill="currentColor" />
+                        </svg>
+                    </button>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="offers board">
+        <h2>Choose one bonus</h2>
+        <div class="flag-row">
+            @foreach (var flag in Vm.Flags)
+            {
+                <button class="flag-button @(flag.IsMaxLevelOwned ? "disabled-offer" : null)" @key="flag" aria-pressed="@Pressed(flag)" @onclick="() => Vm.ToggleFlagSelectionCommand.Execute(flag)">
+                    <FlagView Flag="flag" />
+                </button>
+            }
+        </div>
+    </section>
+
+    <section class="details parchment">
+        @if (Vm.SelectedFlag is { } selected)
+        {
+            <div class="details-text">
+                <FlagView Flag="selected" IsTextVisible="false" />
+                <b>@selected.Name</b>
+                <span>@selected.LevelText</span>
+                <span>@selected.BonusText by @selected.CalculatedBonus</span>
+            </div>
+            @if (Vm.CanAddSelectedFlag)
+            {
+                <button class="action green" @onclick="() => Vm.AddBonusCommand.ExecuteAsync(null)">Add bonus</button>
+            }
+            else if (Vm.IsMaxLevelFlagOffered)
+            {
+                <button class="action" disabled>Max level reached</button>
+            }
+            else if (Vm.IsFlagSlotNeeded)
+            {
+                <b class="warning">@Vm.FlagSlotsFullText</b>
+            }
+        }
+        else
+        {
+            <span>Click a flag to see what it does</span>
+        }
+    </section>
+
+    <button class="action red continue" @onclick="() => Vm.AskToContinueCommand.Execute(null)">Continue to next opponent</button>
+
+    @if (Vm.IsContinueWarningVisible)
+    {
+        <Dialog Title="@Vm.ContinueWarningText">
+            <ChildContent>
+                <p>Do you really want to continue without a bonus?</p>
+            </ChildContent>
+            <Buttons>
+                <button class="action green" @onclick="() => Vm.StayInShopCommand.Execute(null)">Back to shop</button>
+                <button class="action red" @onclick="() => Vm.GoToNextGameCommand.ExecuteAsync(null)">Continue</button>
+            </Buttons>
+        </Dialog>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        Navigation.BackPressed = () =>
+        {
+            Vm.GoBackCommand.Execute(null);
+            return Task.CompletedTask;
+        };
+    }
+
+    private string Pressed(Flag flag) => Vm.SelectedFlag == flag ? "true" : "false";
+}

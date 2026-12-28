@@ -1,0 +1,29 @@
+@* Message over the page; the dark layer blocks everything behind it. *@
+<div class="overlay" @onclick="OnOutsideClick">
+    <div class="dialog parchment @Class" role="dialog" aria-modal="true" aria-label="@Title" @onclick:stopPropagation>
+        <h2 class="@(IsGood ? "good" : null)">@Title</h2>
+        @ChildContent
+        <div class="dialog-buttons">@Buttons</div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string? Class { get; set; }
+
+    // Good news has a green title.
+    [Parameter]
+    public bool IsGood { get; set; }
+
+    [Parameter]
+    public EventCallback OnOutsideClick { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? Buttons { get; set; }
+}

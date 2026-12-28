@@ -5,7 +5,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:converters="clr-namespace:WildPoker.Converters"
-    xmlns:models="clr-namespace:WildPoker.Models"
+    xmlns:models="clr-namespace:WildPoker.Models;assembly=WildPoker.Core"
     x:DataType="models:Flag"
     BackgroundColor="Transparent"
     HeightRequest="102"

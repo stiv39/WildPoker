@@ -1,0 +1,30 @@
+@inject ScoresPageViewModel Vm
+
+<div class="page paper scores">
+    <h1 class="paper-title">Top 10 scores</h1>
+    <div class="paper-content parchment">
+        @if (Vm.HasNoScores)
+        {
+            <p class="no-scores">No scores yet. Defeat a castle to get on the list!</p>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th></th><th>Score</th><th>Castles</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Vm.Scores)
+                    {
+                        <tr>
+                            <td class="position">@row.Position.</td>
+                            <td class="score">@row.Score</td>
+                            <td>@row.Castles</td>
+                            <td>@row.Date.ToString("d")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

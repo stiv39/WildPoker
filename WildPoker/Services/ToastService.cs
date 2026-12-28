@@ -2,11 +2,6 @@ using WildPoker.Views;
 
 namespace WildPoker.Services;
 
-public interface IToastService
-{
-    void Show(string text);
-}
-
 public class ToastService : IToastService
 {
     private static readonly TimeSpan Duration = TimeSpan.FromSeconds(3);

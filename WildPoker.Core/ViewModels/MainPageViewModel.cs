@@ -1,18 +1,18 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using WildPoker.Models;
-using WildPoker.Constants;
-using WildPoker.Views;
+using WildPoker.Services;
 
 namespace WildPoker.ViewModels;
 
 public partial class MainPageViewModel : ObservableObject
 {
     private readonly GamePageViewModel _gamePageViewModel;
+    private readonly INavigationService _navigationService;
 
-    public MainPageViewModel(GamePageViewModel gamePageViewModel)
+    public MainPageViewModel(GamePageViewModel gamePageViewModel, INavigationService navigationService)
     {
         _gamePageViewModel = gamePageViewModel;
+        _navigationService = navigationService;
     }
 
     [RelayCommand]
@@ -21,21 +21,18 @@ public partial class MainPageViewModel : ObservableObject
         // The game page is kept in memory, so start a new game every time Play is pressed.
         _gamePageViewModel.InitializeGame("Player");
 
-        await NavigateAsync(nameof(GamePage));
+        await _navigationService.GoToAsync(AppPage.Game);
     }
 
     [RelayCommand]
     private async Task NavigateToRulesPage()
     {
-        await NavigateAsync(nameof(RulesPage));
+        await _navigationService.GoToAsync(AppPage.Rules);
     }
 
     [RelayCommand]
     private async Task NavigateToScoresPage()
     {
-        await NavigateAsync(nameof(ScoresPage));
+        await _navigationService.GoToAsync(AppPage.Scores);
     }
-
-    private Task NavigateAsync(string pageName) => Shell.Current.GoToAsync(pageName);
-    
 }

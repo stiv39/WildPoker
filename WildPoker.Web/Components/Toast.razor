@@ -1,0 +1,21 @@
+@implements IDisposable
+@inject WebToastService Toasts
+
+<div class="toast-area" role="status">
+    @if (Toasts.Text != null)
+    {
+        <div class="toast" @key="Toasts.Id">
+            <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+                <path d="M3,4 C10,0 16,8 27,4 V17 C16,21 10,13 3,17 Z" fill="#F4C542" />
+                <path d="M3,2 V29" stroke="#F2D9A0" stroke-width="3" />
+            </svg>
+            <span>@Toasts.Text</span>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Toasts.Changed += StateHasChanged;
+
+    public void Dispose() => Toasts.Changed -= StateHasChanged;
+}

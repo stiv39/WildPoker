@@ -1,0 +1,241 @@
+@inherits ViewModelPage<GamePageViewModel>
+@using System.Collections.Specialized
+@using System.ComponentModel
+@inject WebNavigationService Navigation
+@inject GameScript Script
+
+<div class="page battle">
+    @* Castle with its health and level *@
+    <section class="scene parchment">
+        <div class="hanging-sign">
+            <span>Castle defense power</span>
+            <b id="health">@Vm.DisplayedEnemyHealth</b>
+        </div>
+        <div class="castle">
+            <img id="castle" src="@($"images/{Path.ChangeExtension(Vm.EnemyImage, ".svg")}")" alt="@Vm.EnemyName" />
+            <div id="rubble"></div>
+        </div>
+        <div class="score-sign">
+            <b>Score: @Vm.Score</b>
+            <span>Castles defeated: @Vm.CastlesDefeated</span>
+        </div>
+        <div class="shield">
+            <svg viewBox="0 0 92 104" aria-hidden="true">
+                <path d="M2,2 H90 V54 C90,80 66,94 46,102 C26,94 2,80 2,54 Z" fill="#C4472B" stroke="#F2D9A0" stroke-width="3" />
+            </svg>
+            <span>Castle<b>@Vm.EnemyLevel</b></span>
+        </div>
+    </section>
+
+    <section class="flags board" aria-label="Your flags">
+        @foreach (var flag in Vm.Player.Flags)
+        {
+            <button class="flag-button" @key="flag" aria-pressed="@Pressed(Vm.SelectedFlag == flag)" @onclick="() => Vm.ToggleFlagSelectionCommand.Execute(flag)">
+                <FlagView Flag="flag" />
+            </button>
+        }
+    </section>
+
+    @* Middle of the board, where played cards gather *@
+    <section id="play-area" class="board"></section>
+
+    <section class="hand" aria-label="Your cards">
+        @foreach (var card in Vm.Player.Hand)
+        {
+            <div class="card-slot" @key="card">
+                <button class="card @(card.IsSelected ? "selected" : null)"
+                        data-card="@card.ImageName"
+                        style="animation-delay: @(GetArrivalOrder(card) * DelayBetweenCardsMs)ms"
+                        aria-label="@card.CardName"
+                        aria-pressed="@Pressed(card.IsSelected)"
+                        @onclick="() => Vm.ToggleCardSelectionCommand.Execute(card)">
+                    <img src="images/@(card.ImageName).png" alt="" draggable="false" />
+                </button>
+            </div>
+        }
+    </section>
+
+    @if (!Vm.PlayerLost && !Vm.PlayerWin)
+    {
+        <section class="controls">
+            <button class="action red" disabled="@(!Vm.CanChangeCards)" @onclick="() => Vm.ChangeCardsCommand.ExecuteAsync(null)">
+                Change<br />@Vm.Card_change_count/@Vm.Max_card_change
+            </button>
+            <div class="attack-info parchment">
+                <div>Hand<b class="hand-name">@Vm.HighestCardRank</b></div>
+                <div>Attack power<b class="power">@HandValue</b></div>
+            </div>
+            <button class="action green" @onclick="() => Vm.PlayCardsCommand.ExecuteAsync(null)">
+                Play<br />@Vm.CurrentRound/@Vm.Max_round
+            </button>
+        </section>
+    }
+
+    @* Selected flag, selected card and the pack *@
+    <aside class="side board">
+        @if (Vm.SelectedFlag is { } selectedFlag)
+        {
+            <div class="flag-info parchment">
+                <b>@selectedFlag.Name</b>
+                <span>@selectedFlag.LevelText</span>
+                <span>@selectedFlag.BonusText by @selectedFlag.CalculatedBonus</span>
+            </div>
+        }
+        @if (Vm.SelectedCard is { } selectedCard)
+        {
+            <div class="card-info">
+                <img src="images/@(selectedCard.ImageName).png" alt="" />
+                <div class="parchment">
+                    <b>@selectedCard.CardName</b>
+                    <span>Attack power: @selectedCard.Rank.GetPower()</span>
+                </div>
+            </div>
+        }
+        <button class="pack" aria-label="Show the cards left in the pack" @onclick="() => Vm.ShowPackCommand.Execute(null)">
+            <img src="images/back_dark.png" alt="" />
+            <b>@Vm.CardsLeft/52</b>
+        </button>
+    </aside>
+
+    @* Copies of played cards fly over the whole page here *@
+    <div id="flying-cards"></div>
+
+    @if (Vm.IsPackVisible)
+    {
+        <Dialog Title="@($"Cards left in the pack: {Vm.CardsLeft}")" Class="pack-dialog" OnOutsideClick="() => Vm.HidePackCommand.Execute(null)">
+            <ChildContent>
+                @foreach (var row in Vm.PackRows)
+                {
+                    <div class="pack-row">
+                        @foreach (var card in row)
+                        {
+                            <img src="images/@(card.ImageName).png" alt="@card.CardName" />
+                        }
+                    </div>
+                }
+            </ChildContent>
+            <Buttons>
+                <button class="action green" @onclick="() => Vm.HidePackCommand.Execute(null)">Close</button>
+            </Buttons>
+        </Dialog>
+    }
+
+    @if (Vm.PlayerLost)
+    {
+        <Dialog Title="Haha you lost!">
+            <ChildContent>
+                <p>Castle @Vm.EnemyLevel was too strong.</p>
+                <p><b>Score: @Vm.Score</b></p>
+                <p>Castles defeated: @Vm.CastlesDefeated</p>
+                <p>Best score: @Vm.BestScore</p>
+            </ChildContent>
+            <Buttons>
+                <button class="action green" @onclick="() => Vm.StartNewGameCommand.Execute(null)">Play again</button>
+                <button class="action red" @onclick="() => Vm.NavigateToMainMenuCommand.ExecuteAsync(null)">Go to menu</button>
+            </Buttons>
+        </Dialog>
+    }
+
+    @if (Vm.IsWinMessageVisible)
+    {
+        <Dialog Title="Congratulations you won!" IsGood="true">
+            <ChildContent>
+                <p>Castle @Vm.EnemyLevel is defeated. Choose your bonus in the shop.</p>
+                <p class="small">@Vm.CastlePointsText</p>
+                <p><b>Score: @Vm.Score</b></p>
+                <p>Castles defeated: @Vm.CastlesDefeated</p>
+            </ChildContent>
+            <Buttons>
+                <button class="action green" @onclick="() => Vm.NavigateToShopPageCommand.ExecuteAsync(null)">Continue</button>
+                <button class="action red" @onclick="() => Vm.AskToLeaveCommand.Execute(null)">Go to menu</button>
+            </Buttons>
+        </Dialog>
+    }
+
+    @if (Vm.IsLeaveWarningVisible)
+    {
+        <Dialog Title="Your progress will be reset.">
+            <ChildContent>
+                <p>You will lose your flags and start again from castle 1. Do you really want to go to the menu?</p>
+            </ChildContent>
+            <Buttons>
+                <button class="action green" @onclick="() => Vm.CancelLeaveCommand.Execute(null)">Keep playing</button>
+                <button class="action red" @onclick="() => Vm.NavigateToMainMenuCommand.ExecuteAsync(null)">Go to menu</button>
+            </Buttons>
+        </Dialog>
+    }
+</div>
+
+@code {
+    private const int DelayBetweenCardsMs = 70;
+
+    // New cards slide in one after another.
+    private readonly Dictionary<Card, int> _arrivalOrder = [];
+    private int _arrivingCards;
+
+    private Player _player = null!;
+
+    private int HandValue => Enum.TryParse<HandRank>(Vm.HighestCardRank, out var rank) ? (int)rank : 0;
+
+    private static string Pressed(bool isPressed) => isPressed ? "true" : "false";
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        _player = Vm.Player;
+        _player.Hand.CollectionChanged += OnHandChanged;
+
+        foreach (var card in _player.Hand)
+        {
+            _arrivalOrder[card] = _arrivingCards++;
+        }
+
+        Vm.AnimateAttack = Script.AnimateAttackAsync;
+        Vm.AnimateCardsLeaving = Script.AnimateCardsLeavingAsync;
+        Vm.AnimateCastleHit = Script.AnimateCastleHitAsync;
+        Vm.AnimateCastleCollapse = Script.AnimateCastleCollapseAsync;
+
+        Navigation.BackPressed = () => Vm.GoBackCommand.ExecuteAsync(null);
+    }
+
+    protected override void OnAfterRender(bool firstRender) => _arrivingCards = 0;
+
+    protected override void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        // Every battle starts with a new deck, and with a castle that is standing again.
+        if (e.PropertyName == nameof(GamePageViewModel.Deck))
+        {
+            Script.RestoreCastle();
+        }
+
+        base.OnViewModelChanged(sender, e);
+    }
+
+    private void OnHandChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.Action == NotifyCollectionChangedAction.Reset)
+        {
+            _arrivalOrder.Clear();
+            _arrivingCards = 0;
+        }
+
+        foreach (Card card in e.OldItems ?? Array.Empty<Card>())
+        {
+            _arrivalOrder.Remove(card);
+        }
+
+        foreach (Card card in e.NewItems ?? Array.Empty<Card>())
+        {
+            _arrivalOrder[card] = _arrivingCards++;
+        }
+    }
+
+    private int GetArrivalOrder(Card card) => _arrivalOrder.GetValueOrDefault(card);
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _player.Hand.CollectionChanged -= OnHandChanged;
+    }
+}

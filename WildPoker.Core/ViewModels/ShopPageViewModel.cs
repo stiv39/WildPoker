@@ -1,11 +1,9 @@
-﻿using CommunityToolkit.Maui.Core.Extensions;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using WildPoker.Constants;
 using WildPoker.Models;
 using WildPoker.Services;
-using WildPoker.Views;
 
 namespace WildPoker.ViewModels;
 
@@ -14,6 +12,7 @@ public partial class ShopPageViewModel : ObservableObject
     private readonly GamePageViewModel _gamePageViewModel;
     private readonly IFlagService _flagService;
     private readonly IToastService _toastService;
+    private readonly INavigationService _navigationService;
 
     [ObservableProperty]
     private ObservableCollection<Flag> _flags = [];
@@ -59,15 +58,16 @@ public partial class ShopPageViewModel : ObservableObject
 
     public string FlagSlotsFullText => $"All {AppConstants.max_number_of_flags} flag slots are full. Delete one of your flags to add this one.";
 
-    public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService, IToastService toastService)
+    public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService, IToastService toastService, INavigationService navigationService)
     {
         _gamePageViewModel = gamePageViewModel;
         _flagService = flagService;
         _toastService = toastService;
+        _navigationService = navigationService;
 
         Initialize();
 
-        _playerFlags = gamePageViewModel.Player.Flags.ToObservableCollection();
+        _playerFlags = [.. _gamePageViewModel.Player.Flags];
         OnPropertyChanged(nameof(PlayerFlags));
     }
 
@@ -164,7 +164,7 @@ public partial class ShopPageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task GoToNextGame() => await Shell.Current.GoToAsync("..");
+    private async Task GoToNextGame() => await _navigationService.GoBackAsync();
 
     [RelayCommand]
     private async Task AddBonus()
@@ -176,7 +176,7 @@ public partial class ShopPageViewModel : ObservableObject
 
         _gamePageViewModel.AddBonus(SelectedFlag!);
         _toastService.Show("Bonus added!!");
-        await Shell.Current.GoToAsync("..");
+        await _navigationService.GoBackAsync();
     }
 
     [RelayCommand]
@@ -184,7 +184,7 @@ public partial class ShopPageViewModel : ObservableObject
     {
         _gamePageViewModel.RemovePlayerFlag(f);
 
-        PlayerFlags = _gamePageViewModel.Player.Flags.ToObservableCollection();
+        PlayerFlags = [.. _gamePageViewModel.Player.Flags];
         OnPropertyChanged(nameof(PlayerFlags));
         RefreshOffers();
 

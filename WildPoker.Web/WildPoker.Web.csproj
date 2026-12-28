@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+	<PropertyGroup>
+		<TargetFramework>net9.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="9.0.23" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="9.0.23" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\WildPoker.Core\WildPoker.Core.csproj" />
+	</ItemGroup>
+
+	<!-- Pictures and fonts are shared with the app. They are copied, because the development server cannot serve linked files. -->
+	<Target Name="CopySharedAssets" BeforeTargets="AssignTargetPaths;ResolveProjectStaticWebAssets">
+		<ItemGroup>
+			<SharedImage Include="..\WildPoker\Resources\Images\*" />
+			<SharedFont Include="..\WildPoker\Resources\Fonts\OpenSans-*.ttf" />
+		</ItemGroup>
+		<Copy SourceFiles="@(SharedImage)" DestinationFolder="wwwroot\images" SkipUnchangedFiles="true" />
+		<Copy SourceFiles="@(SharedFont)" DestinationFolder="wwwroot\fonts" SkipUnchangedFiles="true" />
+		<ItemGroup>
+			<Content Remove="wwwroot\images\*;wwwroot\fonts\*" />
+			<Content Include="wwwroot\images\*;wwwroot\fonts\*" />
+		</ItemGroup>
+	</Target>
+
+</Project>

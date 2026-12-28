@@ -40,7 +40,9 @@ namespace WildPoker
             builder.Services.AddScoped<IHandCalculationService, HandCalculationService>();
             builder.Services.AddSingleton<IFlagService, FlagService>();
             builder.Services.AddSingleton(Preferences.Default);
+            builder.Services.AddSingleton<IScoreStorage, PreferencesScoreStorage>();
             builder.Services.AddSingleton<IScoreService, ScoreService>();
+            builder.Services.AddSingleton<INavigationService, ShellNavigationService>();
             builder.Services.AddSingleton<IToastService, ToastService>();
 
 #if DEBUG

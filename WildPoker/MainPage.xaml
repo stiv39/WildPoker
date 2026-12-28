@@ -3,7 +3,7 @@
     x:Class="WildPoker.MainPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+    xmlns:viewModels="clr-namespace:WildPoker.ViewModels;assembly=WildPoker.Core"
     xmlns:views="clr-namespace:WildPoker.Views"
     x:DataType="viewModels:MainPageViewModel"
     BackgroundColor="#8A5426">

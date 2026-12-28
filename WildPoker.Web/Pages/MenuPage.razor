@@ -1,0 +1,24 @@
+@inject MainPageViewModel Vm
+
+<div class="page menu">
+    <section class="scene parchment">
+        <div class="castle"><img src="images/castle_5.svg" alt="" /></div>
+    </section>
+
+    <div class="menu-content">
+        <div class="title-row">
+            <img class="ace" src="images/spades_14.png" alt="" />
+            <img class="ace" src="images/hearts_14.png" alt="" />
+            <h1 class="parchment"><small>MidgetSwaglord's</small>Wild poker<span>by MidgetSwaglord</span></h1>
+            <img class="ace" src="images/clubs_14.png" alt="" />
+            <img class="ace" src="images/diamonds_14.png" alt="" />
+        </div>
+        <nav>
+            <button class="action green" @onclick="() => Vm.NavigateToGamePageCommand.ExecuteAsync(null)">Play</button>
+            <button class="action blue" @onclick="() => Vm.NavigateToRulesPageCommand.ExecuteAsync(null)">Rules</button>
+            <button class="action purple" @onclick="() => Vm.NavigateToScoresPageCommand.ExecuteAsync(null)">Top scores</button>
+        </nav>
+    </div>
+
+    <p class="early-access parchment"><b>Early access version.</b> This does not represent the final product.</p>
+</div>

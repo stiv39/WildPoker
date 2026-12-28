@@ -16,18 +16,16 @@ public interface IScoreService
 
 public class ScoreService : IScoreService
 {
-    private const string StorageKey = "top_scores";
+    private readonly IScoreStorage _storage;
 
-    private readonly IPreferences _preferences;
-
-    public ScoreService(IPreferences preferences)
+    public ScoreService(IScoreStorage storage)
     {
-        _preferences = preferences;
+        _storage = storage;
     }
 
     public IReadOnlyList<ScoreEntry> GetTopScores()
     {
-        var json = _preferences.Get(StorageKey, string.Empty);
+        var json = _storage.Load();
 
         if (string.IsNullOrEmpty(json))
         {
@@ -58,7 +56,7 @@ public class ScoreService : IScoreService
             .ThenBy(x => x.Date)
             .Take(AppConstants.top_scores_count)];
 
-        _preferences.Set(StorageKey, JsonSerializer.Serialize(scores, ScoreJsonContext.Default.ListScoreEntry));
+        _storage.Save(JsonSerializer.Serialize(scores, ScoreJsonContext.Default.ListScoreEntry));
     }
 }
 

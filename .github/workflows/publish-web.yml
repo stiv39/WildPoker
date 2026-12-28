@@ -1,0 +1,45 @@
+# Publishes the web version to GitHub Pages after every change on master.
+name: Publish web version
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - WildPoker.Web/**
+      - WildPoker.Core/**
+      - WildPoker/Resources/**
+      - Directory.Build.props
+      - .github/workflows/publish-web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build
+        run: dotnet publish WildPoker.Web -c Release -o publish
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/wwwroot
+
+      - id: deployment
+        uses: actions/deploy-pages@v5

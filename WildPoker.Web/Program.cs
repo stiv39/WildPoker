@@ -1,0 +1,26 @@
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
+using WildPoker.Services;
+using WildPoker.ViewModels;
+using WildPoker.Web;
+using WildPoker.Web.Services;
+
+var builder = WebAssemblyHostBuilder.CreateDefault(args);
+builder.RootComponents.Add<App>("#app");
+
+builder.Services.AddSingleton<MainPageViewModel>();
+builder.Services.AddSingleton<GamePageViewModel>();
+builder.Services.AddTransient<ShopPageViewModel>();
+builder.Services.AddTransient<ScoresPageViewModel>();
+
+builder.Services.AddSingleton<IHandCalculationService, HandCalculationService>();
+builder.Services.AddSingleton<IFlagService, FlagService>();
+builder.Services.AddSingleton<IScoreService, ScoreService>();
+builder.Services.AddSingleton<IScoreStorage, BrowserScoreStorage>();
+
+builder.Services.AddSingleton<GameScript>();
+builder.Services.AddSingleton<WebNavigationService>();
+builder.Services.AddSingleton<INavigationService>(x => x.GetRequiredService<WebNavigationService>());
+builder.Services.AddSingleton<WebToastService>();
+builder.Services.AddSingleton<IToastService>(x => x.GetRequiredService<WebToastService>());
+
+await builder.Build().RunAsync();

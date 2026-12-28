@@ -10,7 +10,7 @@ public class CardImageConverter : IValueConverter
         if (value is Card card)
         {
             // Return the image resource path
-            return $"{card.Suit.ToString().ToLower()}_{(int)card.Rank}.png";
+            return $"{card.ImageName}.png";
         }
         return null;
     }

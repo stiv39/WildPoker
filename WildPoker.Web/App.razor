@@ -1,0 +1,71 @@
+@implements IDisposable
+@inject WebNavigationService Navigation
+@inject GameScript Script
+
+@* The menu has nothing to go back to. *@
+<header class="top-bar">
+    @if (Navigation.CurrentPage != AppPage.Menu)
+    {
+        <button class="back" aria-label="Back" @onclick="Navigation.PressBackAsync">&#x2190;</button>
+    }
+    <span>Wild Poker @Version</span>
+</header>
+
+<div id="stage-area">
+    <main id="stage">
+        @switch (Navigation.CurrentPage)
+        {
+            case AppPage.Menu:
+                <MenuPage />
+                break;
+            case AppPage.Game:
+                <GamePage />
+                break;
+            case AppPage.Shop:
+                <ShopPage />
+                break;
+            case AppPage.Rules:
+                <RulesPage />
+                break;
+            case AppPage.Scores:
+                <ScoresPage />
+                break;
+        }
+    </main>
+</div>
+
+<Toast />
+
+@code {
+    private static readonly string Version = typeof(App).Assembly.GetName().Version!.ToString(3);
+
+    private DotNetObjectReference<App>? _reference;
+
+    protected override void OnInitialized() => Navigation.PageChanged += OnPageChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _reference = DotNetObjectReference.Create(this);
+            await Script.StartAsync(_reference);
+        }
+    }
+
+    private async void OnPageChanged()
+    {
+        StateHasChanged();
+
+        bool isGameRunning = Navigation.CurrentPage is AppPage.Game or AppPage.Shop;
+        await Script.SetPageAsync(Navigation.CurrentPage == AppPage.Menu, isGameRunning);
+    }
+
+    [JSInvokable]
+    public Task OnBrowserBack() => Navigation.PressBackAsync();
+
+    public void Dispose()
+    {
+        Navigation.PageChanged -= OnPageChanged;
+        _reference?.Dispose();
+    }
+}

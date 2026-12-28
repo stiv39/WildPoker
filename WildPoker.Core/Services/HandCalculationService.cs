@@ -1,5 +1,4 @@
 ﻿using WildPoker.Constants;
-using WildPoker.Converters;
 using WildPoker.Models;
 using WildPoker.Models.Enums;
 
@@ -16,20 +15,7 @@ public interface IHandCalculationService
 
 public class HandCalculationService : IHandCalculationService
 {
-    private readonly RankToNumberConverter _converter = new();
-
-    private int CalculateCardsPower(List<Card> hand)
-    {
-        var calculatedRank = 0;
-
-        foreach (var card in hand)
-        {
-            var value = _converter.Convert(card.Rank, null, null, null);
-            calculatedRank = calculatedRank + (int)value;
-        }
-
-        return calculatedRank;
-    }
+    private static int CalculateCardsPower(List<Card> hand) => hand.Sum(x => x.Rank.GetPower());
 
     public HandRankResult GetHandRank(List<Card> hand) => CalculateHandRank(hand);
 
