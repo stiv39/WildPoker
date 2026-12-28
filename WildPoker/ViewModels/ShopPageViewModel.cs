@@ -4,6 +4,7 @@ using CommunityToolkit.Maui.Core.Extensions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
+using WildPoker.Constants;
 using WildPoker.Models;
 using WildPoker.Services;
 using WildPoker.Views;
@@ -19,13 +20,28 @@ public partial class ShopPageViewModel : ObservableObject
     private ObservableCollection<Flag> _flags = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
+    [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
     private Flag? _selectedFlag = null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
+    [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
     private ObservableCollection<Flag> _playerFlags = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
+    [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
     private bool _isExistingFlagSelected = false;
+
+    private bool IsOfferedFlagSelected => SelectedFlag != null && !IsExistingFlagSelected;
+
+    public bool CanAddSelectedFlag => IsOfferedFlagSelected && _gamePageViewModel.CanAddFlag(SelectedFlag!);
+
+    // A new flag is selected, but the player has to delete one first.
+    public bool IsFlagSlotNeeded => IsOfferedFlagSelected && !_gamePageViewModel.CanAddFlag(SelectedFlag!);
+
+    public string FlagSlotsFullText => $"All {AppConstants.max_number_of_flags} flag slots are full. Delete one of your flags to add this one.";
 
     public ShopPageViewModel(GamePageViewModel gamePageViewModel, IFlagService flagService)
     {
@@ -82,9 +98,14 @@ public partial class ShopPageViewModel : ObservableObject
     [RelayCommand]
     private async Task AddBonus()
     {
+        if (!CanAddSelectedFlag)
+        {
+            return;
+        }
+
         var toast = Toast.Make("BONUS ADDED!!", ToastDuration.Short);
         await toast.Show();
-        _gamePageViewModel.AddBonus(SelectedFlag);
+        _gamePageViewModel.AddBonus(SelectedFlag!);
         await Shell.Current.GoToAsync("..");
     }
 

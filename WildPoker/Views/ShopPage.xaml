@@ -11,7 +11,6 @@
     x:DataType="viewModels:ShopPageViewModel">
     <ContentPage.Resources>
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
-        <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
         <converters:FlagLevelToColorConverter x:Key="FlagLevelToColorConverter" />
     </ContentPage.Resources>
 
@@ -168,9 +167,16 @@
                 Command="{Binding AddBonusCommand}"
                 HeightRequest="50"
                 HorizontalOptions="Start"
-                IsVisible="{Binding IsExistingFlagSelected, Converter={StaticResource InvertedBoolConverter}}"
+                IsVisible="{Binding CanAddSelectedFlag}"
                 Text="Add bonus"
                 WidthRequest="200" />
+
+            <Label
+                Margin="0,20"
+                FontAttributes="Bold"
+                IsVisible="{Binding IsFlagSlotNeeded}"
+                Text="{Binding FlagSlotsFullText}"
+                TextColor="Red" />
         </VerticalStackLayout>
 
 

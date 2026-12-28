@@ -270,6 +270,10 @@ public partial class GamePageViewModel : ObservableObject
     private void UpdatePlayButtonText() => PlayButtonText = $"Play\n {CurrentRound}/{Max_round}";
     private void UpdateChangeCardsButtonText() => ChangeCardsButtonText = $"Change\n   {Card_change_count}/{Max_card_change}";
 
+    // A flag the player already owns is upgraded in place, so it never needs a free slot.
+    public bool CanAddFlag(Flag flag) =>
+        Player.Flags.Count < AppConstants.max_number_of_flags || Player.Flags.Any(x => x.Name == flag.Name);
+
     public void AddBonus(Flag flag)
     {
         var flagAlreadyThere = Player.Flags.FirstOrDefault(x => x.Name == flag.Name);
