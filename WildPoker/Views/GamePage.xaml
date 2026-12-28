@@ -338,7 +338,17 @@
                             </Border>
                         </Grid>
 
-                        <VerticalStackLayout Grid.Row="2" Spacing="4">
+                        <!--  The pack; a click shows the cards that are left in it  -->
+                        <VerticalStackLayout
+                            x:Name="Pack"
+                            Grid.Row="2"
+                            BackgroundColor="Transparent"
+                            HorizontalOptions="Center"
+                            SemanticProperties.Description="Show the cards left in the pack"
+                            Spacing="4">
+                            <VerticalStackLayout.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ShowPackCommand}" />
+                            </VerticalStackLayout.GestureRecognizers>
                             <Image
                                 HeightRequest="96"
                                 HorizontalOptions="Center"
@@ -359,6 +369,53 @@
                     Grid.ColumnSpan="2"
                     Margin="-10"
                     InputTransparent="True" />
+
+                <!--  Cards that are still in the pack  -->
+                <Grid
+                    x:Name="PackPopup"
+                    Grid.RowSpan="5"
+                    Grid.ColumnSpan="2"
+                    IsVisible="{Binding IsPackVisible}"
+                    Style="{StaticResource DialogOverlay}">
+                    <!--  A click next to the popup closes it  -->
+                    <BoxView Color="Transparent">
+                        <BoxView.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding HidePackCommand}" />
+                        </BoxView.GestureRecognizers>
+                    </BoxView>
+                    <Border Style="{StaticResource DialogPanel}" WidthRequest="850">
+                        <VerticalStackLayout Spacing="14">
+                            <Label Style="{StaticResource DialogTitle}" Text="{Binding CardsLeft, StringFormat='Cards left in the pack: {0}'}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding PackRows}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:Object">
+                                        <HorizontalStackLayout
+                                            BindableLayout.ItemsSource="{Binding .}"
+                                            HeightRequest="78"
+                                            Spacing="5">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="models:Card">
+                                                    <Image
+                                                        HeightRequest="78"
+                                                        SemanticProperties.Description="{Binding CardName}"
+                                                        Source="{Binding ., Converter={StaticResource CardImageConverter}}"
+                                                        WidthRequest="56" />
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </HorizontalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Button
+                                BackgroundColor="#2F8A34"
+                                Command="{Binding HidePackCommand}"
+                                HeightRequest="50"
+                                Style="{StaticResource ActionButton}"
+                                Text="Close"
+                                WidthRequest="200" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
 
                 <!--  Player lost  -->
                 <Grid

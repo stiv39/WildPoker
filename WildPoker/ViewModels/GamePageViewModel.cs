@@ -29,6 +29,16 @@ public partial class GamePageViewModel : ObservableObject
 
     public int CardsLeft => Deck?.CardsLeft ?? 0;
 
+    // Shows the cards that are still in the pack.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PackRows))]
+    private bool _isPackVisible;
+
+    // One row for each suit, sorted by rank so the order of drawing stays secret.
+    public IReadOnlyList<IReadOnlyList<Card>> PackRows => IsPackVisible
+        ? [.. Deck.GetDeckCards.GroupBy(x => x.Suit).OrderBy(x => x.Key).Select(x => x.OrderBy(card => card.Rank).ToList())]
+        : [];
+
     [ObservableProperty]
     private int _card_change_count;
 
@@ -91,6 +101,15 @@ public partial class GamePageViewModel : ObservableObject
         if (value)
         {
             IsLeaveWarningVisible = false;
+            IsPackVisible = false;
+        }
+    }
+
+    partial void OnPlayerWinChanged(bool value)
+    {
+        if (value)
+        {
+            IsPackVisible = false;
         }
     }
 
@@ -137,6 +156,7 @@ public partial class GamePageViewModel : ObservableObject
         }
 
         OnPropertyChanged(nameof(CardsLeft));
+        OnPropertyChanged(nameof(PackRows));
         OnPropertyChanged(nameof(CanChangeCards));
         ChangeCardsCommand.NotifyCanExecuteChanged();
     }
@@ -346,10 +366,22 @@ public partial class GamePageViewModel : ObservableObject
     [RelayCommand]
     private void CancelLeave() => IsLeaveWarningVisible = false;
 
-    // Back arrow or back button: closes the warning if it is open, otherwise shows it.
+    [RelayCommand]
+    private void ShowPack() => IsPackVisible = true;
+
+    [RelayCommand]
+    private void HidePack() => IsPackVisible = false;
+
+    // Back arrow or back button: closes the pack or the warning if it is open, otherwise shows the warning.
     [RelayCommand]
     private async Task GoBack()
     {
+        if (IsPackVisible)
+        {
+            HidePack();
+            return;
+        }
+
         if (PlayerLost)
         {
             await NavigateToMainMenu();
@@ -411,6 +443,7 @@ public partial class GamePageViewModel : ObservableObject
         PlayerLost = false;
         PlayerWin = false;
         IsLeaveWarningVisible = false;
+        IsPackVisible = false;
         SelectedFlag = null;
         FillHand();
     }
