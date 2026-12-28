@@ -20,6 +20,11 @@ public partial class GamePage : ContentPage
     private const int DelayBetweenStrikes = 40;
     private const double GatheredCardScale = 0.8;
     private const double GatheredCardSpacing = 90;
+    private const double DamageLabelWidth = 130;
+
+    // Width of a card in the hand with its margins, and how far cards may slide over each other.
+    private const double CardSlotWidth = 116;
+    private const double MaxCardOverlap = -80;
 
     // Size of the castle pictures (all the same), and the height of the strip of grass at their bottom that stays in place.
     private const double CastlePictureWidth = 320;
@@ -85,14 +90,15 @@ public partial class GamePage : ContentPage
         await Task.Delay(60);
         cardViews.ForEach(x => x.Opacity = 0);
 
-        var middle = new Point(RootGrid.Width / 2, PositionOnPage((VisualElement)HandLayout.Parent).Y - 75);
+        // The damage is counted to the right of the cards, so move the cards a little to the left.
+        var middle = PositionOnPage(PlayArea).Offset(PlayArea.Width / 2 - DamageLabelWidth / 2, PlayArea.Height / 2);
         await WithTimeout(Task.WhenAll(copies.Select((copy, index) =>
             FlyTo(copy, middle.Offset((index - (copies.Count - 1) / 2.0) * GatheredCardSpacing, 0), GatheredCardScale, index * DelayBetweenCards, Easing.CubicOut))));
 
         // Stop early when a new battle has started in the meantime.
         if (viewModel.Deck == deck)
         {
-            var damageLabel = CreateDamageLabel(middle.Offset(0, -95));
+            var damageLabel = CreateDamageLabel(middle.Offset((copies.Count * GatheredCardSpacing + DamageLabelWidth) / 2, 0));
             await CountUp(damageLabel, damage, () => viewModel.Deck == deck);
             await Task.Delay(PauseBeforeStrikeMs);
 
@@ -110,14 +116,15 @@ public partial class GamePage : ContentPage
         var label = new Label
         {
             Text = "0",
-            FontSize = 56,
+            FontSize = 52,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Colors.Orange,
+            TextColor = Color.FromArgb("#FFE08A"),
+            Shadow = new Shadow { Brush = Brush.Black, Offset = new Point(0, 2), Radius = 6, Opacity = 0.9f },
             HorizontalTextAlignment = TextAlignment.Center,
             VerticalTextAlignment = TextAlignment.Center
         };
 
-        AbsoluteLayout.SetLayoutBounds(label, new Rect(center.X - 150, center.Y - 40, 300, 80));
+        AbsoluteLayout.SetLayoutBounds(label, new Rect(center.X - DamageLabelWidth / 2, center.Y - 40, DamageLabelWidth, 80));
         FlyingCardsLayer.Add(label);
 
         return label;
@@ -211,7 +218,11 @@ public partial class GamePage : ContentPage
         // The picture keeps its proportions, so find where it really is inside the image view.
         double scale = Math.Min(CastleImage.Width / CastlePictureWidth, CastleImage.Height / CastlePictureHeight);
         var picture = new Size(CastlePictureWidth * scale, CastlePictureHeight * scale);
-        var bounds = new Rect(new Point((CastleImage.Width - picture.Width) / 2, (CastleImage.Height - picture.Height) / 2), picture);
+        var bounds = new Rect(new Point(0, (CastleImage.Height - picture.Height) / 2), picture);
+
+        // The layer is centred like the castle, so the rubble stays in place when the window is resized.
+        RubbleLayer.WidthRequest = picture.Width;
+
         double groundHeight = CastleGroundHeight * scale;
         double groundTop = picture.Height - groundHeight;
 
@@ -335,6 +346,8 @@ public partial class GamePage : ContentPage
 
     private void OnCardAdded(object? sender, ElementEventArgs e)
     {
+        Dispatcher.Dispatch(UpdateHandSpacing);
+
         if (e.Element is not VisualElement cardView)
         {
             return;
@@ -347,6 +360,24 @@ public partial class GamePage : ContentPage
         }
 
         cardView.Loaded += OnCardLoaded;
+    }
+
+    private void OnCardRemoved(object? sender, ElementEventArgs e) => Dispatcher.Dispatch(UpdateHandSpacing);
+
+    private void OnHandSizeChanged(object? sender, EventArgs e) => UpdateHandSpacing();
+
+    // Cards overlap when the hand is too wide, so all of them stay visible without scrolling.
+    private void UpdateHandSpacing()
+    {
+        int count = HandLayout.Children.Count;
+
+        if (count < 2 || HandScroll.Width <= 0)
+        {
+            return;
+        }
+
+        double spacing = (HandScroll.Width - count * CardSlotWidth) / (count - 1);
+        HandLayout.Spacing = Math.Clamp(spacing, MaxCardOverlap, 1);
     }
 
     private void OnCardLoaded(object? sender, EventArgs e)

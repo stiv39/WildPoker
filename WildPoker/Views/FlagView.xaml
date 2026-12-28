@@ -19,7 +19,7 @@
         <BoxView
             AbsoluteLayout.LayoutBounds="4, 8, 5, 94"
             CornerRadius="2"
-            Color="#9A6B45" />
+            Color="#E3C79A" />
         <Ellipse AbsoluteLayout.LayoutBounds="1, 0, 11, 11" Fill="#F2C230" />
 
         <!--  Cloth, and its folds on top  -->

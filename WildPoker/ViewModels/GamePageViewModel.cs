@@ -27,6 +27,8 @@ public partial class GamePageViewModel : ObservableObject
 
     public bool CanChangeCards => Card_change_count < Max_card_change && Deck is { IsEmpty: false };
 
+    public int CardsLeft => Deck?.CardsLeft ?? 0;
+
     [ObservableProperty]
     private int _card_change_count;
 
@@ -40,6 +42,9 @@ public partial class GamePageViewModel : ObservableObject
 
     [ObservableProperty]
     private string _enemyName;
+
+    [ObservableProperty]
+    private int _enemyLevel;
 
     [ObservableProperty]
     private string _enemyImage;
@@ -114,6 +119,7 @@ public partial class GamePageViewModel : ObservableObject
             Player.AddCard(card);
         }
 
+        OnPropertyChanged(nameof(CardsLeft));
         OnPropertyChanged(nameof(CanChangeCards));
         ChangeCardsCommand.NotifyCanExecuteChanged();
     }
@@ -356,6 +362,7 @@ public partial class GamePageViewModel : ObservableObject
         EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;
         DisplayedEnemyHealth = EnemyHealth;
         EnemyName = $"Castle {_enemyCount}";
+        EnemyLevel = _enemyCount;
         EnemyImage = GetCastlePicture(_enemyCount);
         ClearSelectionInfo();
 
