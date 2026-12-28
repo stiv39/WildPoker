@@ -89,12 +89,12 @@
 
             <Label
                 FontSize="16"
-                Text="Pár - Útočná sila: 20"
+                Text="Pár - Útočná sila: 10"
                 TextColor="Black" />
 
             <Label
                 FontSize="16"
-                Text="Dva páry - Útočná sila: 50"
+                Text="Dva páry - Útočná sila: 25"
                 TextColor="Black" />
 
             <Label
@@ -119,17 +119,12 @@
 
             <Label
                 FontSize="16"
-                Text="Štvorica - Útočná sila: 400"
+                Text="Štvorica - Útočná sila: 300"
                 TextColor="Black" />
 
             <Label
                 FontSize="16"
-                Text="Postupka vo farbe - Útočná sila: 800"
-                TextColor="Black" />
-
-            <Label
-                FontSize="16"
-                Text="Kráľovská postupka - Útočná sila: 1600"
+                Text="Postupka vo farbe - Útočná sila: 400"
                 TextColor="Black" />
 
             <Label
@@ -160,7 +155,7 @@
 
             <Label
                 FontSize="16"
-                Text="Ak získaš z obchodu s vlajkami vlajku, ktorú už vlastníš, táto bude vylepšená na vyšší stupeň, čím sa zvýši jej účinok."
+                Text="Ak získaš z obchodu s vlajkami vlajku, ktorú už vlastníš, táto bude vylepšená na vyšší stupeň, čím sa zvýši jej účinok. V obchode sa takáto vlajka zobrazí už s vyšším stupňom."
                 TextColor="Black" />
 
             <Label
@@ -175,7 +170,7 @@
 
             <Label
                 FontSize="16"
-                Text="Ak prehráš bitku, začneš odznova s hradom na stupni 1 a bez vlajok. Každá vlajka, ktorá bola vylepšená počas predchádzajúcich hier, má šancu objaviť sa v obchode s vlajkami na stupni 2. Čím vyšší bol stupeň predchádzajúcej vlajky, tým vyššia je táto šanca."
+                Text="Ak prehráš bitku, začneš odznova s hradom na stupni 1 a bez vlajok."
                 TextColor="Black" />
 
         </VerticalStackLayout>

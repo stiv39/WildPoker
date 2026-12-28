@@ -61,10 +61,39 @@ public partial class ShopPageViewModel : ObservableObject
 
         foreach (var flag in flagsToAdd)
         {
-            Flags.Add(flag);
+            Flags.Add(ToOffer(flag));
         }
 
         OnPropertyChanged(nameof(Flags));
+    }
+
+    // A flag the player already owns is offered at the level it would be upgraded to.
+    private Flag ToOffer(Flag flag)
+    {
+        var owned = _gamePageViewModel.Player.Flags.FirstOrDefault(x => x.Name == flag.Name);
+
+        if (owned == null)
+        {
+            return new Flag(flag.Name, flag.BonusText, flag.Bonus, flag.BonusValue);
+        }
+
+        var upgraded = new Flag(owned);
+        upgraded.LevelUp();
+        return upgraded;
+    }
+
+    private void RefreshOffers()
+    {
+        for (int i = 0; i < Flags.Count; i++)
+        {
+            var isSelected = SelectedFlag == Flags[i];
+            Flags[i] = ToOffer(Flags[i]);
+
+            if (isSelected)
+            {
+                SelectedFlag = Flags[i];
+            }
+        }
     }
 
     [RelayCommand]
@@ -116,6 +145,7 @@ public partial class ShopPageViewModel : ObservableObject
 
         PlayerFlags = _gamePageViewModel.Player.Flags.ToObservableCollection();
         OnPropertyChanged(nameof(PlayerFlags));
+        RefreshOffers();
 
         if (SelectedFlag != null && SelectedFlag.Equals(f))
         {

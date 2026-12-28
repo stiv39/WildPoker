@@ -110,7 +110,7 @@
                     <VerticalStackLayout
                         Margin="8"
                         Padding="5"
-                        HeightRequest="140"
+                        HeightRequest="160"
                         IsClippedToBounds="False"
                         WidthRequest="200"
                         ZIndex="1">
@@ -133,6 +133,14 @@
                             FontAttributes="Bold"
                             HorizontalOptions="Center"
                             Text="{Binding Name}" />
+                        <Label HorizontalOptions="Center">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Level: " />
+                                    <Span Text="{Binding Level}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
                     </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
@@ -149,9 +157,17 @@
                     <Label>
                         <Label.FormattedText>
                             <FormattedString>
+                                <Span Text="Level: " />
+                                <Span Text="{Binding SelectedFlag.Level}" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+                    <Label>
+                        <Label.FormattedText>
+                            <FormattedString>
                                 <Span Text="{Binding SelectedFlag.BonusText}" />
                                 <Span Text=" by " />
-                                <Span Text="{Binding SelectedFlag.BonusValue}" />
+                                <Span Text="{Binding SelectedFlag.CalculatedBonus}" />
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
