@@ -4,71 +4,120 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
+    xmlns:views="clr-namespace:WildPoker.Views"
     x:DataType="viewModels:MainPageViewModel"
-    BackgroundColor="#2C3E50">
+    BackgroundColor="#8A5426">
 
-    <StackLayout
-        Padding="40"
-        Spacing="30"
-        VerticalOptions="CenterAndExpand">
+    <Grid>
+        <Image Aspect="AspectFill" Source="board_wood.png" />
 
-        <!--  App Name  -->
-        <VerticalStackLayout Spacing="5">
-            <Label
-                FontAttributes="Bold"
-                FontSize="20"
-                HorizontalOptions="Center"
-                Text="MidgetSwaglord's"
-                TextColor="White" />
-            <Label
-                FontAttributes="Bold"
-                FontSize="40"
-                HorizontalOptions="Center"
-                Text="Wild poker"
-                TextColor="White" />
-            <Label
-                FontAttributes="Bold"
-                FontSize="10"
-                HorizontalOptions="Center"
-                Text="by MidgetSwaglord"
-                TextColor="White" />
-        </VerticalStackLayout>
+        <views:ScaleToFitLayout MinContentHeight="620" MinContentWidth="760">
+            <Grid
+                x:Name="RootGrid"
+                Padding="10"
+                RowDefinitions="190, *"
+                RowSpacing="8">
 
+                <!--  Castle on the battlefield  -->
+                <Border Style="{StaticResource ParchmentPanel}">
+                    <Grid>
+                        <Image Aspect="AspectFill" Source="battlefield.png" />
+                        <Image
+                            Margin="0,10,0,4"
+                            Aspect="AspectFit"
+                            Source="castle_5.png" />
+                    </Grid>
+                </Border>
 
-        <!--  Play Button  -->
-        <Button
-            Padding="10,15"
-            BackgroundColor="#27AE60"
-            Command="{Binding NavigateToGamePageCommand}"
-            CornerRadius="10"
-            FontSize="20"
-            Text="Play"
-            TextColor="White"
-            VerticalOptions="Center"
-            WidthRequest="500" />
+                <VerticalStackLayout
+                    Grid.Row="1"
+                    HorizontalOptions="Center"
+                    Spacing="8"
+                    VerticalOptions="Center">
 
-        <!--  Rules Button  -->
-        <Button
-            Padding="10,15"
-            BackgroundColor="#3498DB"
-            Command="{Binding NavigateToRulesPageCommand}"
-            CornerRadius="10"
-            FontSize="20"
-            Text="Rules"
-            TextColor="White"
-            VerticalOptions="Center"
-            WidthRequest="500" />
+                    <!--  App Name between the aces  -->
+                    <Grid
+                        Padding="24,20"
+                        ColumnDefinitions="Auto, Auto, Auto, Auto, Auto"
+                        ColumnSpacing="4"
+                        HorizontalOptions="Center">
+                        <Image
+                            HeightRequest="112"
+                            Rotation="-14"
+                            Source="spades_14.png"
+                            TranslationY="6" />
+                        <Image
+                            Grid.Column="1"
+                            HeightRequest="112"
+                            Rotation="-5"
+                            Source="hearts_14.png" />
+                        <Border
+                            Grid.Column="2"
+                            Margin="22,0"
+                            Padding="28,8,28,12"
+                            Style="{StaticResource ParchmentPanel}"
+                            VerticalOptions="Center">
+                            <VerticalStackLayout>
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="18"
+                                    Style="{StaticResource ParchmentText}"
+                                    Text="MidgetSwaglord's" />
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="40"
+                                    HorizontalTextAlignment="Center"
+                                    Text="Wild poker"
+                                    TextColor="#B3301F" />
+                                <Label
+                                    FontSize="11"
+                                    Style="{StaticResource ParchmentText}"
+                                    Text="by MidgetSwaglord" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Image
+                            Grid.Column="3"
+                            HeightRequest="112"
+                            Rotation="5"
+                            Source="clubs_14.png" />
+                        <Image
+                            Grid.Column="4"
+                            HeightRequest="112"
+                            Rotation="14"
+                            Source="diamonds_14.png"
+                            TranslationY="6" />
+                    </Grid>
 
-        <!--  Exit Button  -->
-        <Button
-            Padding="10,15"
-            BackgroundColor="#E74C3C"
-            Clicked="OnExitClicked"
-            CornerRadius="10"
-            FontSize="20"
-            Text="Exit"
-            TextColor="White"
-            VerticalOptions="Center"
-            WidthRequest="500" />
-    </StackLayout>
+                    <VerticalStackLayout
+                        HorizontalOptions="Center"
+                        Spacing="12"
+                        WidthRequest="360">
+                        <Button
+                            BackgroundColor="#2F8A34"
+                            Command="{Binding NavigateToGamePageCommand}"
+                            FontSize="20"
+                            HeightRequest="58"
+                            Style="{StaticResource ActionButton}"
+                            Text="Play" />
+
+                        <Button
+                            BackgroundColor="#2F6FC4"
+                            Command="{Binding NavigateToRulesPageCommand}"
+                            FontSize="20"
+                            HeightRequest="58"
+                            Style="{StaticResource ActionButton}"
+                            Text="Rules" />
+
+                        <Button
+                            BackgroundColor="#8E1B1B"
+                            Clicked="OnExitClicked"
+                            FontSize="20"
+                            HeightRequest="58"
+                            Style="{StaticResource ActionButton}"
+                            Text="Exit" />
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Grid>
+        </views:ScaleToFitLayout>
+    </Grid>
 </ContentPage>

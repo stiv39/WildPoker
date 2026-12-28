@@ -7,165 +7,230 @@
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     xmlns:viewModels="clr-namespace:WildPoker.ViewModels"
     xmlns:views="clr-namespace:WildPoker.Views"
-    Title="ShopPage"
-    x:DataType="viewModels:ShopPageViewModel">
+    Title="Shop"
+    x:DataType="viewModels:ShopPageViewModel"
+    BackgroundColor="#8A5426">
     <ContentPage.Resources>
         <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
+        <toolkit:IsNullConverter x:Key="IsNullConverter" />
     </ContentPage.Resources>
 
-    <views:ScaleToFitLayout MinContentHeight="680" MinContentWidth="900">
-        <Grid
-            Padding="10"
-            ColumnDefinitions="2*, *"
-            RowDefinitions="*, *, *, *">
+    <Grid>
+        <Image Aspect="AspectFill" Source="board_wood.png" />
 
-            <!--  TITLE  -->
-            <Label
-                Grid.Row="0"
-                FontAttributes="Bold"
-                FontSize="24"
-                HorizontalOptions="Center"
-                Text="Shop"
-                TextColor="White" />
+        <views:ScaleToFitLayout MinContentHeight="710" MinContentWidth="900">
+            <Grid
+                x:Name="RootGrid"
+                Padding="10"
+                ColumnDefinitions="*, 280"
+                ColumnSpacing="8"
+                RowDefinitions="190, 156, *, 60"
+                RowSpacing="8">
 
-            <!--  PLAYER CURRENT FLAGS  -->
-            <VerticalStackLayout Grid.Row="1" Grid.Column="0">
-                <Label Text="Your current flags: " />
-                <CollectionView
-                    HorizontalOptions="Center"
-                    ItemsSource="{Binding PlayerFlags}"
-                    SelectionMode="None"
-                    VerticalOptions="Start">
-                    <CollectionView.ItemsLayout>
-                        <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
-                    </CollectionView.ItemsLayout>
+                <!--  Market stall  -->
+                <Border Grid.ColumnSpan="2" Style="{StaticResource ParchmentPanel}">
+                    <Grid RowDefinitions="36, *">
+                        <Image
+                            Grid.RowSpan="2"
+                            Aspect="AspectFill"
+                            Source="battlefield.png" />
+                        <Border
+                            Padding="36,0"
+                            BackgroundColor="#B3301F"
+                            HorizontalOptions="Center"
+                            Stroke="#6E1A10"
+                            StrokeShape="RoundRectangle 0,0,10,10"
+                            StrokeThickness="2">
+                            <Label
+                                FontAttributes="Bold"
+                                FontSize="22"
+                                Text="Shop"
+                                TextColor="White"
+                                VerticalOptions="Center" />
+                        </Border>
+                        <Image
+                            Grid.Row="1"
+                            Margin="0,6,0,4"
+                            Aspect="AspectFit"
+                            Source="shop_stall.png" />
+                    </Grid>
+                </Border>
 
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:Flag">
-                            <VerticalStackLayout
-                                Margin="8"
-                                Padding="5"
-                                IsClippedToBounds="False"
-                                ZIndex="1">
-                                <VerticalStackLayout.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}" CommandParameter="{Binding}" />
-                                </VerticalStackLayout.GestureRecognizers>
-                                <HorizontalStackLayout>
-                                    <views:FlagView />
-                                    <ImageButton
-                                        Background="Transparent"
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=RemovePlayerFlagCommand}"
-                                        CommandParameter="{Binding .}">
-                                        <ImageButton.Source>
-                                            <FontImageSource
-                                                FontFamily="MaterialIconsOutlined"
-                                                Glyph="&#xe872;"
-                                                Size="30" />
-                                        </ImageButton.Source>
-                                    </ImageButton>
-                                </HorizontalStackLayout>
+                <!--  Player's flags  -->
+                <Border
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Padding="12,6"
+                    Style="{StaticResource BoardPanel}">
+                    <Grid RowDefinitions="Auto, *" RowSpacing="4">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Text="{Binding FlagSlotsText}"
+                            TextColor="{StaticResource Parchment}" />
+                        <CollectionView
+                            Grid.Row="1"
+                            ItemsSource="{Binding PlayerFlags}"
+                            SelectionMode="None">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout ItemSpacing="10" Orientation="Horizontal" />
+                            </CollectionView.ItemsLayout>
+
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Flag">
+                                    <Grid
+                                        HeightRequest="112"
+                                        VerticalOptions="Start"
+                                        WidthRequest="118">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleExistingFlagSelectionCommand}" CommandParameter="{Binding}" />
+                                        </Grid.GestureRecognizers>
+                                        <views:FlagView VerticalOptions="Start" />
+
+                                        <!--  Delete, in the free space under the cloth  -->
+                                        <ImageButton
+                                            Padding="0"
+                                            Background="Transparent"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=RemovePlayerFlagCommand}"
+                                            CommandParameter="{Binding .}"
+                                            HeightRequest="28"
+                                            HorizontalOptions="End"
+                                            SemanticProperties.Description="Delete flag"
+                                            VerticalOptions="End"
+                                            WidthRequest="28">
+                                            <ImageButton.Source>
+                                                <FontImageSource
+                                                    FontFamily="MaterialIconsOutlined"
+                                                    Glyph="&#xe872;"
+                                                    Size="24"
+                                                    Color="{StaticResource Parchment}" />
+                                            </ImageButton.Source>
+                                        </ImageButton>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+
+                <!--  Offered flags  -->
+                <Border
+                    Grid.Row="2"
+                    Padding="12,6"
+                    Style="{StaticResource BoardPanel}">
+                    <Grid RowDefinitions="Auto, *">
+                        <Label
+                            FontAttributes="Bold"
+                            FontSize="16"
+                            Text="Choose one bonus"
+                            TextColor="{StaticResource Parchment}" />
+                        <HorizontalStackLayout
+                            x:Name="Offers"
+                            Grid.Row="1"
+                            BindableLayout.ItemsSource="{Binding Flags}"
+                            HorizontalOptions="Center"
+                            Spacing="24"
+                            VerticalOptions="Center">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:Flag">
+                                    <Grid
+                                        BackgroundColor="Transparent"
+                                        HeightRequest="143"
+                                        WidthRequest="166">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
+                                        </Grid.GestureRecognizers>
+                                        <views:FlagView
+                                            AnchorX="0"
+                                            AnchorY="0"
+                                            HorizontalOptions="Start"
+                                            Scale="1.4"
+                                            VerticalOptions="Start" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Border>
+
+                <!--  Details of the selected flag  -->
+                <Border
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Padding="14,10"
+                    Style="{StaticResource ParchmentPanel}">
+                    <Grid>
+                        <Label
+                            FontSize="15"
+                            IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNullConverter}}"
+                            Style="{StaticResource ParchmentText}"
+                            Text="Click a flag to see what it does"
+                            VerticalOptions="Center" />
+
+                        <Grid
+                            x:Name="Details"
+                            IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNotNullConverter}}"
+                            RowDefinitions="*, Auto"
+                            RowSpacing="8">
+                            <VerticalStackLayout Spacing="4" VerticalOptions="Center">
+                                <AbsoluteLayout
+                                    HeightRequest="62"
+                                    HorizontalOptions="Center"
+                                    WidthRequest="71">
+                                    <views:FlagView
+                                        AbsoluteLayout.LayoutBounds="0, 0, 118, 102"
+                                        AnchorX="0"
+                                        AnchorY="0"
+                                        BindingContext="{Binding SelectedFlag}"
+                                        IsTextVisible="False"
+                                        Scale="0.6" />
+                                </AbsoluteLayout>
+                                <Label
+                                    FontAttributes="Bold"
+                                    FontSize="18"
+                                    Style="{StaticResource ParchmentText}"
+                                    Text="{Binding SelectedFlag.Name}" />
+                                <Label Style="{StaticResource ParchmentText}" Text="{Binding SelectedFlag.Level, StringFormat='Level {0}'}" />
+                                <Label Style="{StaticResource ParchmentText}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding SelectedFlag.BonusText}" />
+                                            <Span Text=" by " />
+                                            <Span Text="{Binding SelectedFlag.CalculatedBonus}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
                             </VerticalStackLayout>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </VerticalStackLayout>
 
-
-            <!--  SHOP OFFER FLAGS  -->
-            <CollectionView
-                Grid.Row="2"
-                Grid.Column="0"
-                HorizontalOptions="Center"
-                ItemsSource="{Binding Flags}"
-                SelectionMode="None"
-                VerticalOptions="Start">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout ItemSpacing="1" Orientation="Horizontal" />
-                </CollectionView.ItemsLayout>
-
-                <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Flag">
-                        <VerticalStackLayout
-                            Margin="8"
-                            Padding="5"
-                            HeightRequest="120"
-                            IsClippedToBounds="False"
-                            WidthRequest="140"
-                            ZIndex="1">
-                            <VerticalStackLayout.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:ShopPageViewModel}}, Path=ToggleFlagSelectionCommand}" CommandParameter="{Binding}" />
-                            </VerticalStackLayout.GestureRecognizers>
-                            <views:FlagView HorizontalOptions="Center" />
-                        </VerticalStackLayout>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <!--  SHOP OFFER FLAG INFO  -->
-            <VerticalStackLayout
-                Grid.Row="2"
-                Grid.Column="1"
-                IsVisible="{Binding SelectedFlag, Converter={StaticResource IsNotNullConverter}}">
-                <HorizontalStackLayout Spacing="50">
-                    <VerticalStackLayout>
-                        <Label Text="{Binding SelectedFlag.Name}" />
-                        <Label>
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="Level: " />
-                                    <Span Text="{Binding SelectedFlag.Level}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                        <Label>
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="{Binding SelectedFlag.BonusText}" />
-                                    <Span Text=" by " />
-                                    <Span Text="{Binding SelectedFlag.CalculatedBonus}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                    </VerticalStackLayout>
-
-                    <AbsoluteLayout HeightRequest="48" WidthRequest="54">
-                        <views:FlagView
-                            AbsoluteLayout.LayoutBounds="0, 0, 118, 102"
-                            AnchorX="0"
-                            AnchorY="0"
-                            BindingContext="{Binding SelectedFlag}"
-                            IsTextVisible="False"
-                            Scale="0.45" />
-                    </AbsoluteLayout>
-                </HorizontalStackLayout>
-
+                            <Button
+                                Grid.Row="1"
+                                BackgroundColor="#2F8A34"
+                                Command="{Binding AddBonusCommand}"
+                                HeightRequest="50"
+                                IsVisible="{Binding CanAddSelectedFlag}"
+                                Style="{StaticResource ActionButton}"
+                                Text="Add bonus" />
+                            <Label
+                                Grid.Row="1"
+                                FontAttributes="Bold"
+                                HorizontalTextAlignment="Center"
+                                IsVisible="{Binding IsFlagSlotNeeded}"
+                                Text="{Binding FlagSlotsFullText}"
+                                TextColor="#B3301F" />
+                        </Grid>
+                    </Grid>
+                </Border>
 
                 <Button
-                    Margin="50"
-                    BackgroundColor="Green"
-                    Command="{Binding AddBonusCommand}"
-                    HeightRequest="50"
-                    HorizontalOptions="Start"
-                    IsVisible="{Binding CanAddSelectedFlag}"
-                    Text="Add bonus"
-                    WidthRequest="200" />
-
-                <Label
-                    Margin="0,20"
-                    FontAttributes="Bold"
-                    IsVisible="{Binding IsFlagSlotNeeded}"
-                    Text="{Binding FlagSlotsFullText}"
-                    TextColor="Red" />
-            </VerticalStackLayout>
-
-
-            <Button
-                Grid.Row="3"
-                Command="{Binding GoToNextGameCommand}"
-                HeightRequest="50"
-                Text="Continue to next opponent"
-                WidthRequest="250" />
-
-        </Grid>
-    </views:ScaleToFitLayout>
+                    Grid.Row="3"
+                    Grid.ColumnSpan="2"
+                    BackgroundColor="#8E1B1B"
+                    Command="{Binding GoToNextGameCommand}"
+                    HorizontalOptions="Center"
+                    Style="{StaticResource ActionButton}"
+                    Text="Continue to next opponent"
+                    WidthRequest="290" />
+            </Grid>
+        </views:ScaleToFitLayout>
+    </Grid>
 </ContentPage>

@@ -17,35 +17,6 @@
             <converters:HandRankToNumberConverter x:Key="HandRankToNumberConverter" />
             <converters:RankToNumberConverter x:Key="RankToNumberConverter" />
             <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
-
-            <Color x:Key="DarkWood">#4A2A12</Color>
-            <Color x:Key="Parchment">#F4E6C3</Color>
-
-            <!--  Part of the board that is sunk into the wood  -->
-            <Style x:Key="BoardPanel" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="#55381C08" />
-                <Setter Property="Stroke" Value="{StaticResource DarkWood}" />
-                <Setter Property="StrokeThickness" Value="2" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
-            </Style>
-            <Style x:Key="ParchmentPanel" TargetType="Border">
-                <Setter Property="BackgroundColor" Value="{StaticResource Parchment}" />
-                <Setter Property="Stroke" Value="{StaticResource DarkWood}" />
-                <Setter Property="StrokeThickness" Value="2" />
-                <Setter Property="StrokeShape" Value="RoundRectangle 6" />
-            </Style>
-            <Style x:Key="ParchmentText" TargetType="Label">
-                <Setter Property="TextColor" Value="{StaticResource DarkWood}" />
-                <Setter Property="HorizontalTextAlignment" Value="Center" />
-            </Style>
-            <Style x:Key="ActionButton" TargetType="Button">
-                <Setter Property="BorderColor" Value="{StaticResource DarkWood}" />
-                <Setter Property="BorderWidth" Value="2" />
-                <Setter Property="CornerRadius" Value="6" />
-                <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="FontSize" Value="16" />
-                <Setter Property="TextColor" Value="White" />
-            </Style>
         </ResourceDictionary>
     </ContentPage.Resources>
 

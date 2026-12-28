@@ -27,6 +27,7 @@ public partial class ShopPageViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAddSelectedFlag))]
     [NotifyPropertyChangedFor(nameof(IsFlagSlotNeeded))]
+    [NotifyPropertyChangedFor(nameof(FlagSlotsText))]
     private ObservableCollection<Flag> _playerFlags = [];
 
     [ObservableProperty]
@@ -40,6 +41,8 @@ public partial class ShopPageViewModel : ObservableObject
 
     // A new flag is selected, but the player has to delete one first.
     public bool IsFlagSlotNeeded => IsOfferedFlagSelected && !_gamePageViewModel.CanAddFlag(SelectedFlag!);
+
+    public string FlagSlotsText => $"Your flags {PlayerFlags.Count}/{AppConstants.max_number_of_flags}";
 
     public string FlagSlotsFullText => $"All {AppConstants.max_number_of_flags} flag slots are full. Delete one of your flags to add this one.";
 
