@@ -42,6 +42,9 @@ public partial class GamePageViewModel : ObservableObject
     private string _enemyName;
 
     [ObservableProperty]
+    private string _enemyImage;
+
+    [ObservableProperty]
     private int _enemyHealth;
 
     // What the player sees. Counts down to EnemyHealth after a hit.
@@ -353,6 +356,7 @@ public partial class GamePageViewModel : ObservableObject
         EnemyHealth = (2 * _enemyCount - 1) * AppConstants.enemy_health;
         DisplayedEnemyHealth = EnemyHealth;
         EnemyName = $"Castle {_enemyCount}";
+        EnemyImage = GetCastlePicture(_enemyCount);
         ClearSelectionInfo();
 
         UpdateChangeCardsButtonText();
@@ -365,6 +369,14 @@ public partial class GamePageViewModel : ObservableObject
         PlayerWin = false;
         SelectedFlag = null;
         FillHand();
+    }
+
+    // Stronger castles look different: castle_1.png for the first battles, then castle_2.png and so on up to the last one.
+    private static string GetCastlePicture(int castleNumber)
+    {
+        int picture = (castleNumber - 1) / AppConstants.battles_per_castle_picture + 1;
+
+        return $"castle_{Math.Min(picture, AppConstants.castle_pictures_count)}.png";
     }
 
     private void UpdatePlayButtonText() => PlayButtonText = $"Play\n {CurrentRound}/{Max_round}";

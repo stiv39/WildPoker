@@ -41,7 +41,7 @@
                     x:Name="CastleImage"
                     Grid.Row="1"
                     Aspect="AspectFit"
-                    Source="castle.png" />
+                    Source="{Binding EnemyImage}" />
 
                 <!--  Pieces of the castle after it collapses  -->
                 <AbsoluteLayout

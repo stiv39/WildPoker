@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="260" viewBox="0 0 320 260">
+  <!-- Castles 1-2: wooden fort -->
+  <rect x="158" y="52" width="4" height="30" fill="#5A4030"/>
+  <path d="M162 53 l24 8 l-24 8 z" fill="#E2403A"/>
+  <path d="M112 112 L160 78 L208 112 z" fill="#C9A45C"/>
+  <path d="M160 112 L160 78 L208 112 z" fill="#B08C48"/>
+  <rect x="122" y="112" width="76" height="138" fill="#8A623F"/>
+  <rect x="122" y="150" width="76" height="5" fill="#6B4A2E"/>
+  <rect x="122" y="112" width="4" height="138" fill="#6B4A2E"/>
+  <rect x="146" y="112" width="4" height="138" fill="#6B4A2E"/>
+  <rect x="170" y="112" width="4" height="138" fill="#6B4A2E"/>
+  <rect x="194" y="112" width="4" height="138" fill="#6B4A2E"/>
+  <path d="M142 142 v-14 a6 6 0 0 1 12 0 v14 z" fill="#3A2A1C"/>
+  <path d="M166 142 v-14 a6 6 0 0 1 12 0 v14 z" fill="#3A2A1C"/>
+  <path d="M24 250 V172 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M40 250 V179 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M56 250 V177 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M72 250 V175 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M88 250 V173 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M104 250 V180 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M120 250 V178 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M136 250 V176 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M152 250 V174 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M168 250 V172 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M184 250 V179 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M200 250 V177 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M216 250 V175 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M232 250 V173 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M248 250 V180 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <path d="M264 250 V178 l8 -14 l8 14 V250 z" fill="#A5784E"/>
+  <path d="M280 250 V176 l8 -14 l8 14 V250 z" fill="#94693F"/>
+  <rect x="24" y="192" width="272" height="6" fill="#6B4A2E"/>
+  <rect x="24" y="226" width="272" height="6" fill="#6B4A2E"/>
+  <path d="M136 250 v-34 a24 24 0 0 1 48 0 v34 z" fill="#5A3E27"/>
+  <path d="M142 250 v-34 a18 18 0 0 1 36 0 v34 z" fill="#7D5A41"/>
+  <rect x="150" y="203" width="4" height="47" fill="#4A3220"/>
+  <rect x="166" y="203" width="4" height="47" fill="#4A3220"/>
+  <rect x="142" y="216" width="36" height="4" fill="#4A3220"/>
+  <rect x="142" y="236" width="36" height="4" fill="#4A3220"/>
+  <!-- ground -->
+  <rect x="6" y="248" width="308" height="10" rx="5" fill="#5E8C4A"/>
+</svg>

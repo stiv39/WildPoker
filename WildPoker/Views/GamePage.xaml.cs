@@ -21,7 +21,7 @@ public partial class GamePage : ContentPage
     private const double GatheredCardScale = 0.8;
     private const double GatheredCardSpacing = 90;
 
-    // Size of castle.svg, and the height of the strip of grass at its bottom that stays in place.
+    // Size of the castle pictures (all the same), and the height of the strip of grass at their bottom that stays in place.
     private const double CastlePictureWidth = 320;
     private const double CastlePictureHeight = 260;
     private const double CastleGroundHeight = 12;
