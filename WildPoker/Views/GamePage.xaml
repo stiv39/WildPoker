@@ -42,6 +42,12 @@
                     Grid.Row="1"
                     Aspect="AspectFit"
                     Source="castle.png" />
+
+                <!--  Pieces of the castle after it collapses  -->
+                <AbsoluteLayout
+                    x:Name="RubbleLayer"
+                    Grid.Row="1"
+                    InputTransparent="True" />
             </Grid>
 
             <HorizontalStackLayout Grid.Column="1">

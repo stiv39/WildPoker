@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Microsoft.Maui.Controls.Shapes;
 using WildPoker.Converters;
 using WildPoker.Models;
 using WildPoker.ViewModels;
@@ -13,10 +14,19 @@ public partial class GamePage : ContentPage
     private const int DamageStepMs = 40;
     private const int MaxDamageCountMs = 1000;
     private const int PauseBeforeStrikeMs = 250;
+    private const uint CollapseLength = 800;
+    private const int PauseAfterCollapseMs = 400;
     private const int DelayBetweenCards = 70;
     private const int DelayBetweenStrikes = 40;
     private const double GatheredCardScale = 0.8;
     private const double GatheredCardSpacing = 90;
+
+    // Size of castle.svg, and the height of the strip of grass at its bottom that stays in place.
+    private const double CastlePictureWidth = 320;
+    private const double CastlePictureHeight = 260;
+    private const double CastleGroundHeight = 12;
+    private const int CastlePieceColumns = 7;
+    private const int CastlePieceRows = 5;
 
     // Upper limit, so a stalled animation can never block the game.
     private static readonly TimeSpan AnimationTimeout = TimeSpan.FromSeconds(2);
@@ -31,6 +41,16 @@ public partial class GamePage : ContentPage
         viewModel.AnimateAttack = AnimateAttack;
         viewModel.AnimateCardsLeaving = AnimateCardsLeaving;
         viewModel.AnimateCastleHit = AnimateCastleHit;
+        viewModel.AnimateCastleCollapse = AnimateCastleCollapse;
+
+        // Every battle starts with a new deck, and with a castle that is standing again.
+        viewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(GamePageViewModel.Deck))
+            {
+                RestoreCastle();
+            }
+        };
 	}
 
     private async Task AnimateCardsLeaving(IReadOnlyList<Card> cards) =>
@@ -168,6 +188,130 @@ public partial class GamePage : ContentPage
         {
             await CastleImage.TranslateTo(offset, 0, 50);
         }
+    }
+
+    // The castle rumbles, breaks into pieces that fall to the ground, and stays a pile of rubble until the next battle.
+    private async Task AnimateCastleCollapse()
+    {
+        if (!CastleImage.IsLoaded)
+        {
+            return;
+        }
+
+        var viewModel = (GamePageViewModel)BindingContext;
+        var deck = viewModel.Deck;
+
+        await WithTimeout(ShakeCastle());
+
+        if (viewModel.Deck != deck)
+        {
+            return;
+        }
+
+        // The picture keeps its proportions, so find where it really is inside the image view.
+        double scale = Math.Min(CastleImage.Width / CastlePictureWidth, CastleImage.Height / CastlePictureHeight);
+        var picture = new Size(CastlePictureWidth * scale, CastlePictureHeight * scale);
+        var bounds = new Rect(new Point((CastleImage.Width - picture.Width) / 2, (CastleImage.Height - picture.Height) / 2), picture);
+        double groundHeight = CastleGroundHeight * scale;
+        double groundTop = picture.Height - groundHeight;
+
+        var pieceSize = new Size(picture.Width / CastlePieceColumns, groundTop / CastlePieceRows);
+        var pieces = new List<(Image Image, Rect Area)>();
+
+        for (int row = 0; row < CastlePieceRows; row++)
+        {
+            for (int column = 0; column < CastlePieceColumns; column++)
+            {
+                var area = new Rect(new Point(column * pieceSize.Width, row * pieceSize.Height), pieceSize);
+                pieces.Add((AddCastlePiece(bounds, area), area));
+            }
+        }
+
+        AddCastlePiece(bounds, new Rect(0, groundTop, picture.Width, groundHeight));
+
+        // Give the pieces time to load their image before hiding the castle, so nothing flickers.
+        await Task.Delay(60);
+
+        if (viewModel.Deck != deck)
+        {
+            return;
+        }
+
+        CastleImage.Opacity = 0;
+
+        await WithTimeout(Task.WhenAll(
+            Task.WhenAll(pieces.Select(x => DropCastlePiece(x.Image, x.Area, groundTop))),
+            RaiseDust(bounds, groundTop)));
+
+        await Task.Delay(PauseAfterCollapseMs);
+    }
+
+    private Image AddCastlePiece(Rect bounds, Rect area)
+    {
+        var piece = new Image
+        {
+            Source = CastleImage.Source,
+            Aspect = Aspect.AspectFit,
+            Clip = new RectangleGeometry(area),
+
+            // Turn around the middle of the piece, not of the whole picture.
+            AnchorX = area.Center.X / bounds.Width,
+            AnchorY = area.Center.Y / bounds.Height
+        };
+
+        AbsoluteLayout.SetLayoutBounds(piece, bounds);
+        RubbleLayer.Add(piece);
+
+        return piece;
+    }
+
+    private static async Task DropCastlePiece(Image piece, Rect area, double groundTop)
+    {
+        var random = Random.Shared;
+
+        // Lower pieces give way first.
+        double height = groundTop - area.Bottom;
+        await Task.Delay((int)(height / groundTop * 200) + random.Next(80));
+
+        double pileHeight = random.NextDouble() * area.Height * 0.9;
+        double drift = (random.NextDouble() - 0.5) * area.Width * 1.6;
+
+        await Task.WhenAll(
+            piece.TranslateTo(drift, height - pileHeight, CollapseLength, Easing.BounceOut),
+            piece.RotateTo(random.Next(-75, 76), CollapseLength, Easing.CubicOut));
+    }
+
+    private async Task RaiseDust(Rect bounds, double groundTop)
+    {
+        const int cloudCount = 7;
+        double size = bounds.Width / 4;
+        var clouds = new List<BoxView>();
+
+        for (int i = 0; i < cloudCount; i++)
+        {
+            var cloud = new BoxView { Color = Colors.LightGray, CornerRadius = size / 2, Opacity = 0, Scale = 0.3 };
+            double center = bounds.X + bounds.Width * (i + 0.5) / cloudCount;
+
+            AbsoluteLayout.SetLayoutBounds(cloud, new Rect(center - size / 2, bounds.Y + groundTop - size * 0.7, size, size));
+            RubbleLayer.Add(cloud);
+            clouds.Add(cloud);
+        }
+
+        await Task.Delay(200);
+        clouds.ForEach(x => x.Opacity = 0.5);
+
+        await Task.WhenAll(clouds.Select(x => Task.WhenAll(
+            x.ScaleTo(1.4, CollapseLength, Easing.CubicOut),
+            x.TranslateTo(0, -size * 0.4, CollapseLength, Easing.CubicOut),
+            x.FadeTo(0, CollapseLength, Easing.CubicIn))));
+
+        clouds.ForEach(x => RubbleLayer.Remove(x));
+    }
+
+    private void RestoreCastle()
+    {
+        RubbleLayer.Clear();
+        CastleImage.Opacity = 1;
     }
 
     private Point PositionOnPage(VisualElement view)

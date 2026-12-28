@@ -80,6 +80,9 @@ public partial class GamePageViewModel : ObservableObject
     // Set by the game page. Shows the castle being hit.
     public Func<Task>? AnimateCastleHit { get; set; }
 
+    // Set by the game page. Shows the defeated castle falling apart.
+    public Func<Task>? AnimateCastleCollapse { get; set; }
+
     // Blocks input while an animation is running.
     private bool _isAnimating;
 
@@ -139,7 +142,11 @@ public partial class GamePageViewModel : ObservableObject
 
         if (EnemyHealth <= 0)
         {
-            PlayerWin = true;
+            if (await RunAnimation(() => AnimateCastleCollapse?.Invoke() ?? Task.CompletedTask))
+            {
+                PlayerWin = true;
+            }
+
             return;
         }
 
